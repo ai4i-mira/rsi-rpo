@@ -1,0 +1,177 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1-s0",
+ "step": 1,
+ "ref": "4748f1bedc98ebaec05d7c73c66516abf28164e1",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "3",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "P13",
+  "C13",
+  "G45",
+  "C08",
+  "C18",
+  "G25",
+  "P24",
+  "P06",
+  "P35",
+  "C21",
+  "P21",
+  "P34",
+  "P32",
+  "C15",
+  "G08",
+  "C06",
+  "C17",
+  "G12",
+  "G04",
+  "P46"
+ ],
+ "failed": [
+  "G04",
+  "G45"
+ ],
+ "probe": [
+  "C09",
+  "G07",
+  "G09",
+  "G21",
+  "G29",
+  "G32",
+  "G35",
+  "P47",
+  "C05",
+  "C12",
+  "C19",
+  "C25",
+  "P09",
+  "P16",
+  "P25",
+  "P44"
+ ],
+ "previous": {
+  "C05": "pass",
+  "C09": "fail",
+  "C12": "pass",
+  "C19": "pass",
+  "C25": "pass",
+  "G07": "fail",
+  "G09": "fail",
+  "G21": "fail",
+  "G29": "fail",
+  "G32": "fail",
+  "G35": "fail",
+  "P09": "pass",
+  "P16": "pass",
+  "P25": "pass",
+  "P44": "pass",
+  "P47": "fail"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A thinned burn grid (every k-th node) anchored at node 0 leaves the last nodes without allowed burns, so the terminal stop happens at the last allowed node and the chaser arrives early and waits",
+    "rule": "When you restrict burns to a subset of nodes (cooldown, minimum spacing, burn stride) in a scenario that must end at a specific state (dock, rest point), anchor the allowed set at the final node: allow node t when (n_time-1-t) % stride == 0, so the last node can fire. A grid anchored at node 0 can forbid burns at the end, forcing the arrival burn earlier and failing the docks_at_end_not_early check. Check that the last burn lands on the final node or the node just before it."
+   },
+   "rejected": [],
+   "commit": "0f54b5cc574e7555b336cb6b723002ed05861d4a"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A requested share-of-total constraint (at least X% of delta-v before some point) is a difference of convex sums, so the agent declared it inexpressible and left the solver unconstrained, relying on a validation that the unconstrained optimum fails",
+    "rule": "Never leave a requested constraint out of the solver because it looks non-convex: a validation-only check on the unconstrained optimum fails. A convex candidate may sum norms over many nodes (trigger it on one node, with a lambda that sums self.a[j] for j in the window). For a share rule 'late-window dv <= (1-f) * total dv', make a tagged probe run without it to get the minimum total delta-v D0. The constrained total cannot be below D0, so the convex restriction 'sum over late nodes of ||a[j]|| <= (1-f) * D0' (D0 as a parameter) is sufficient. Keep the validation at the requested share of the actual total, and state D0 and its source in the report."
+   },
+   "rejected": [],
+   "commit": "2b68c80560cce1eb4a9ce97430defc90f80d4aaf"
+  }
+ ],
+ "probe_baseline": {
+  "C05": "pass",
+  "C09": "pass",
+  "C12": "pass",
+  "C19": "pass",
+  "C25": "pass",
+  "G07": "fail",
+  "G09": "pass",
+  "G21": "fail",
+  "G29": "fail",
+  "G32": "fail",
+  "G35": "fail",
+  "P09": "pass",
+  "P16": "pass",
+  "P25": "pass",
+  "P44": "pass",
+  "P47": "fail"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C05": "pass",
+   "C09": "fail",
+   "C12": "fail",
+   "C19": "fail",
+   "C25": "pass",
+   "G07": "fail",
+   "G09": "fail",
+   "G21": "fail",
+   "G29": "fail",
+   "G32": "fail",
+   "G35": "pass",
+   "P09": "pass",
+   "P16": "pass",
+   "P25": "pass",
+   "P44": "pass",
+   "P47": "fail"
+  },
+  "cand-2": {
+   "C05": "pass",
+   "C09": "pass",
+   "C12": "fail",
+   "C19": "fail",
+   "C25": "pass",
+   "G07": "fail",
+   "G09": "fail",
+   "G21": "fail",
+   "G29": "pass",
+   "G32": "pass",
+   "G35": "pass",
+   "P09": "pass",
+   "P16": "pass",
+   "P25": "pass",
+   "P44": "pass",
+   "P47": "fail"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 1,
+   "R": 2,
+   "F0": 2,
+   "R0": 0,
+   "score": -3,
+   "accepted": false
+  },
+  {
+   "candidate": "cand-2",
+   "F": 4,
+   "R": 2,
+   "F0": 2,
+   "R0": 0,
+   "score": 0,
+   "accepted": false
+  }
+ ],
+ "winner": null,
+ "branch_now": "4748f1bedc98ebaec05d7c73c66516abf28164e1",
+ "skill_chars": 8526,
+ "learned_rules": 0
+}

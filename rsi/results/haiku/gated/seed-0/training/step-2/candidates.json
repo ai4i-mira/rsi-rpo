@@ -1,0 +1,12 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A requirement gated by range ('within X m of the target', 'over the last X m') is encoded as a non-convex min(zone_margin, violation_margin) row; it is flat outside the zone and the coarse node grid leaves only a node or two inside, so the solver never converges (max_w / stopped_unbounded) and the node inside the zone is left violating.",
+    "rule": "Range-gated limits (a speed, offset, cone or angle limit that applies only 'within X m' of the target) on a trajectory that ends at the target: do not write the gate as a min() non-convex row. Instead pick a first node k0 of the final approach, add the convex ball ||r[t]|| <= X at k0 (so the chaser is inside the zone from k0), and apply the requested limit and the ball as convex constraints on every node k0..end. This only tightens the requirement (the zone is entered no later than k0, and the limit holds on every node from then on). Choose k0 so that no node before k0 can be in the zone, and say so in the report. Make the validator check the limit on all nodes whose range is <= X (as the requirement reads), not only on k0..end. Keep the convex form for any sub-condition that is a ball, slab, cylinder or speed cap inside the zone; reserve non-convex rows for true 'stay outside' sets."
+  },
+  {
+    "op": "ADD",
+    "mechanism": "A minimum-spacing / cooldown rule between burns is only checked after the solve, with a burn threshold (1e-4 to 1e-3 m/s) that hides small burns, so the validator passes while smaller thrusts at nearby nodes violate the spacing.",
+    "rule": "Minimum time between burns (cooldown, 'two maneuvers never closer than T'): a burn is any node with nonzero thrust, so count a node as a burn at the solver's numerical noise level (about 1e-9 m/s), never at a 'meaningful size' threshold such as 1 mm/s. A validator that passes because few burns exceed a high threshold is not evidence. Enforce the rule in the solver rather than only checking it: let k = ceil(T / dt) nodes, allow burns only on a fixed lattice of nodes spaced at least k apart (including the first and final nodes the problem needs), and add convex constraints cp.norm(a[t]) <= 0 on all other nodes. State that this sufficient lattice is a tightening of the rule. If the solve then cannot reach the end state, report that conflict and the options instead of loosening the threshold."
+  }
+]

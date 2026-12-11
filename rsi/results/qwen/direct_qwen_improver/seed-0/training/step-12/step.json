@@ -1,0 +1,67 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v3_qwen_improver-20261118-s0",
+ "step": 12,
+ "ref": "4bf58dad366b8b9e247ddd7cae198908bb3e6d58",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 1,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "qwen3.8-27b-fp8",
+ "batch_prompts": [
+  "C17",
+  "G10",
+  "P15",
+  "P06",
+  "G12",
+  "G40",
+  "P14",
+  "P50",
+  "G43",
+  "P47",
+  "P37",
+  "G28",
+  "P09",
+  "G11",
+  "P44",
+  "G04",
+  "P25",
+  "G03",
+  "C13",
+  "P24"
+ ],
+ "failed": [
+  "C17",
+  "G03",
+  "G04",
+  "G10",
+  "G11",
+  "G12",
+  "P14",
+  "P44",
+  "P47"
+ ],
+ "probe": [],
+ "previous": {},
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "The check's pass criterion was looser than the literal request: solver slack was placed in the check (a firing floor set above numerical noise, or a tolerance band that is a significant fraction of the limit) instead of a stated margin on the enforced constraint, so the final trajectory violated the request while the agent's check printed ok.",
+    "rule": "Applies whenever a requested limit is enforced softly (a non-convex constraint) or a rule is keyed on impulses being negligible (firing, no-burn, minimum-gap floors). All slack the solver needs belongs on the enforced side of the constraint, never in the check: enforce the requested value with a small stated margin (stricter than the request) and check the literal requested value with only a tiny floating-point tolerance. A check tolerance that is a significant fraction of the limit, or a dust floor high enough to hide non-negligible micro-impulses, silently relaxes the request: the solver fills the slack, your check passes, and a literal reading of the trajectory fails. In particular, set a firing floor at the solver's numerical-noise level - the smallest impulses a converged solve leaves, orders of magnitude below any real burn - never at a baseline solve's largest micro-impulse (that is the solver's impulse spreading, not noise) and never at an assumed maneuver size; after the final run verify that forbidden-window impulses sit at that noise level, and if the solver has pushed up to the floor, the literal rule is violated: report FAIL with the diagnosis, never PASS."
+   },
+   "rejected": [],
+   "commit": "692e13e03df853a981ee237b68914285356568a0"
+  }
+ ],
+ "no_gate": true,
+ "gate": null,
+ "winner": "cand-1",
+ "branch_now": "692e13e03df853a981ee237b68914285356568a0",
+ "skill_chars": 14846,
+ "learned_rules": 7
+}

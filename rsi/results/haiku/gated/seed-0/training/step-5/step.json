@@ -1,0 +1,179 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1-s0",
+ "step": 5,
+ "ref": "7611caedff0d16e557d9fea50a7306ec99dc6d92",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "3",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C02",
+  "G30",
+  "C24",
+  "P09",
+  "C20",
+  "G07",
+  "G36",
+  "P35",
+  "P32",
+  "G29",
+  "C07",
+  "G33",
+  "P29",
+  "C25",
+  "G14",
+  "C22",
+  "P11",
+  "P25",
+  "P46",
+  "P16"
+ ],
+ "failed": [
+  "C20",
+  "C22",
+  "G07",
+  "P29"
+ ],
+ "probe": [
+  "G04",
+  "G09",
+  "G11",
+  "G28",
+  "G35",
+  "G38",
+  "P23",
+  "P50",
+  "C06",
+  "C09",
+  "C15",
+  "C16",
+  "G01",
+  "G43",
+  "P06",
+  "P18"
+ ],
+ "previous": {
+  "C06": "pass",
+  "C15": "pass",
+  "G04": "fail",
+  "P06": "pass",
+  "G09": "fail",
+  "G28": "fail",
+  "G38": "fail",
+  "P50": "fail",
+  "C09": "pass",
+  "C16": "pass",
+  "G01": "pass",
+  "G43": "pass",
+  "P18": "pass",
+  "G11": "fail",
+  "G35": "fail",
+  "P23": "fail"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A non-convex 'either/or' row_func (outside a slab, or outside a range / inside a cone) is linearized at a start point where it gives no useful push (zero gradient at a symmetric point, or the start lies on the wrong branch), so the slack never falls, the penalty reaches its cap and the solve ends max_w with the requirement violated.",
+    "rule": "(r2) A requirement that is a union of convex pieces (|x| >= d, i.e. either side; 'beyond a range OR inside a cone'; 'keep out of A or B') must not be written as a single min/abs row_func when it is the only thing driving the path: its linearization stalls at a symmetric or wrong-branch start and the solve ends max_w. Instead pick ONE convex branch per node and enforce it as a convex constraint, which implies the requirement (a restriction, not a weakening; the check stays on the full requirement at the requested value). Side choice: take one half-space (e.g. N >= d) and state which; if the prompt names a side use it. State-dependent activation (inside a range): run a tagged probe solve without the constraint, find the first node where the probe is within the range, and enforce the convex branch (the cone or half-space) at that node and every later node; the nodes before it are unconstrained. If the exact check still fails, re-probe once from the new solution. Report the branch choice as an assumption. Apply this before concluding the requirement is infeasible or a runtime issue."
+   },
+   "rejected": [],
+   "commit": "522c6f75b211717c1f918279e15775ef78ed6c1e"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A burn-spacing (cooldown) slot grid anchored at node 0, combined with an invented standoff placed one node before the end, leaves no burn slots to cover the standoff-to-target move, so the problem becomes infeasible/unbounded.",
+    "rule": "(r3) Impulsive burns at nodes: the final approach needs a burn at the last pre-dock node (n_time-2) to arrive, and a docking trajectory is at the target by then. When burns are restricted to slots (a minimum gap between burns), anchor the slot grid backwards from n_time-2 (slots at n_time-2-k*stride) rather than from node 0, so the last burn is available. Any anti-early-docking standoff you add must sit at least one full burn gap before the dock and use the minimum distance necessary; never place it within the cooldown of the final burn, since the chaser then cannot both stand off and arrive. Check feasibility of the combined constraints with a quick probe before the full run, and if a self-added standoff is the conflict, move it earlier rather than dropping the requested spacing."
+   },
+   "rejected": [],
+   "commit": "ce0e33d432ccc6db6ba0c724132d5e3365f728a0"
+  }
+ ],
+ "probe_baseline": {
+  "C06": "pass",
+  "C09": "pass",
+  "C15": "pass",
+  "C16": "pass",
+  "G01": "pass",
+  "G04": "fail",
+  "G09": "fail",
+  "G11": "fail",
+  "G28": "pass",
+  "G35": "pass",
+  "G38": "pass",
+  "G43": "pass",
+  "P06": "pass",
+  "P18": "pass",
+  "P23": "pass",
+  "P50": "fail"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C06": "pass",
+   "C09": "pass",
+   "C15": "pass",
+   "C16": "pass",
+   "G01": "pass",
+   "G04": "pass",
+   "G09": "fail",
+   "G11": "pass",
+   "G28": "pass",
+   "G35": "pass",
+   "G38": "fail",
+   "G43": "pass",
+   "P06": "pass",
+   "P18": "pass",
+   "P23": "fail",
+   "P50": "fail"
+  },
+  "cand-2": {
+   "C06": "pass",
+   "C09": "pass",
+   "C15": "pass",
+   "C16": "pass",
+   "G01": "pass",
+   "G04": "pass",
+   "G09": "fail",
+   "G11": "fail",
+   "G28": "pass",
+   "G35": "pass",
+   "G38": "pass",
+   "G43": "pass",
+   "P06": "pass",
+   "P18": "pass",
+   "P23": "pass",
+   "P50": "fail"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 4,
+   "R": 0,
+   "F0": 4,
+   "R0": 0,
+   "score": 0,
+   "accepted": false
+  },
+  {
+   "candidate": "cand-2",
+   "F": 5,
+   "R": 0,
+   "F0": 4,
+   "R0": 0,
+   "score": 1,
+   "accepted": true
+  }
+ ],
+ "winner": "cand-2",
+ "branch_now": "ce0e33d432ccc6db6ba0c724132d5e3365f728a0",
+ "skill_chars": 10669,
+ "learned_rules": 2
+}

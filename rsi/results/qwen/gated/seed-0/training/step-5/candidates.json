@@ -1,0 +1,13 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "Burn-detection deadband is set far above solver dust relative to the problem's delta-v scale (mm/s), so real small burns are not counted as burns by the constraint or by the validator and timing/count requirements are silently violated",
+    "rule": "When a requirement is about when burns happen or how many/how far apart they are (cooldown, minimum separation, thrust-allowed windows, burn counts), do not define 'a burn' with a deadband that is a sizeable fraction of the trajectory's delta-v. Before choosing it, check the scale of the delta-v in this problem (total is typically a few mm/s) and pick a detection threshold at least two orders of magnitude below the smallest burn you would still call a real maneuver, just above solver dust (about 1e-8 m/s). Use the same threshold in the constraint and in the validator, and print the burn list in the summary. Prefer constraints that force the action to exactly zero at forbidden nodes (convex norm <= 0) over thresholded soft ones; a validator that passes only because small real burns fall under its deadband is a wrong check."
+  },
+  {
+    "op": "MODIFY",
+    "target": "r1",
+    "mechanism": "Agent spends its budget on repeated fix rounds and writes the report without ever applying the runner's final flag, so the work ends with no run marked final and nothing to judge",
+    "rule": "A run counts only if the runner's final flag was applied to it; a run number, a --tag text such as 'final', a folder name, or a PASS summary does not. Run every solve with `--final` from the first run onward, so that a final run exists even if you run out of time or turns; each later run you decide to put forward is also launched with `--final` (or labeled with `--mark-final <case>/<test>`), so exactly one run, the latest one you report, is final. Read the runner's output to confirm it says that run is now final. Stop fixing and write the report once two fix rounds have failed or when a check passes; never end the work, or write a final message, with no run marked final, whether the run passes or fails."
+  }
+]

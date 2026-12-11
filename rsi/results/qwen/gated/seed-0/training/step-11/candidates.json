@@ -1,0 +1,13 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A time reference (a fraction of the trajectory, a deadline such as 'by the end of orbit N', a midpoint) is snapped to a discrete node on the side that favours the agent: a node exactly at the boundary is assigned to the lenient side, or a 'by' deadline is mapped to the nearest node, which can lie after the deadline. The independent judge applies the literal time and finds the miss.",
+    "rule": "When a requirement is tied to a time point (a midpoint, a percentage of the trajectory, 'by the end of orbit N', 'from X onward', 'after Y'), map it to nodes with the stricter reading, and say so in the summary. (1) A node whose time equals the boundary belongs to BOTH sides of a split for the purpose of the constraint: for 'after/from the point' include it in the after-set, for 'before/until' include it in the before-set, and whichever side carries the limit must include it. (2) For a 'by time T' deadline use the last node at or BEFORE T (floor), never the nearest node, which may be later than T; for a hold or window that starts at T use the first node at or after T and end it at the last node at or before the end time. (3) Compute node times from tvec_sec and the orbit period, and put in the validator a check at the exact requested time or boundary, with the same convention. Never put the largest burn or the closest point onto the lenient side of a boundary."
+  },
+  {
+    "op": "MODIFY",
+    "target": "r1",
+    "mechanism": "Runs ended with no final run marked because the agent spent its steps on solver experiments outside the runner, retuning, or writing the report before a --final run existed, so nothing could be judged.",
+    "rule": "A run counts only if the runner's final flag was applied to it; a run number, a --tag text such as 'final', a folder name, or a PASS summary does not. Pass --final on EVERY run_scenario.py invocation from the first run onward (the newest --final run replaces the earlier label, so this is safe), so that the last run you make is always the final one even if you run out of steps or time. Do not build your own solver or probe scripts outside run_scenario.py to investigate a failing or unbounded solve: after at most two fix rounds, run `run_scenario.py <label> --diagnose --final` once and report. A non-optimal solve status (unbounded, stopped_*) is a warning, not evidence that the constraints hold: base the verdict on the checks and say the status in the report. Before writing the report, read the runner's output or final_run.json and confirm it names the run you are reporting. This applies whether the run passes or fails, including when you stop after a diagnosis. Never end the work with no run marked final."
+  }
+]

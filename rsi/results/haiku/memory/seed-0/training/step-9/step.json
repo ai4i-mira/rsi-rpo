@@ -1,0 +1,61 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1_no_gate_memory-s0",
+ "step": 9,
+ "ref": "eb128219f36e668b7e76925fa0a56b6c8b1f4311",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 1,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "G38",
+  "C10",
+  "G30",
+  "C22",
+  "G21",
+  "P32",
+  "C05",
+  "G08",
+  "C18",
+  "G32",
+  "C20",
+  "P07",
+  "C06",
+  "G01",
+  "C19",
+  "G14",
+  "G35",
+  "G07",
+  "G33",
+  "C23"
+ ],
+ "failed": [
+  "C19",
+  "G07"
+ ],
+ "probe": [],
+ "previous": {},
+ "edits": [
+  {
+   "edit": {
+    "op": "MODIFY",
+    "target": "r5",
+    "mechanism": "The fixed-window method only constrains the shape from the window start, so the chaser enters the gate before the window opens; when the shape's axis is on the opposite side of the start (e.g. cone about +T while starting behind), every earlier start lets it enter earlier still, the fixed-point update diverges, and the agent stops with the gate unenforced.",
+    "rule": "When a requirement applies a convex shape (a cone about an axis, a half-space, a ball, a slab on an offset) only 'inside X m' / 'within X m' of the target, do not write it as one non-convex row `min(X - range, cone)` or behind a trigger callable on range: the kink and the moving gate make the solve stall (max_iter / unbounded). Instead: (1) get a reference trajectory from a solve without the gated constraint; (2) find the first node k where range <= X, and start the window a node or two earlier; (3) impose the convex form (e.g. `cp.norm(lateral) <= tan(alpha) * axial`, or `cp.abs(offset) <= limit`) on the fixed window `time_window_idx` from the start to the end, with the same window in the validator; (4) close the gap before the window: on every node BEFORE the window start add a separate non-convex keep-out `(X + small margin) - range <= 0` (plain sphere, same style as any requested keep-out), so the chaser cannot enter the gate until the shape holds. This is a sufficient form of 'in the shape or outside X m', not a softened request, and it makes the entry node land inside the window without iteration; it matters most when the shape lies on the far side of the start state (e.g. a cone about +T when starting behind), where the chaser must travel around outside X m and a window moved earlier only makes it enter earlier. The validator must still judge the true gate (every node with range <= X) and also check that the first gated node is >= the window start. If the first gated node is still < start (or any gated node violates the shape), move the start to a few nodes before it (no later than k2 - 2) and re-run; this fixed-point update is the method itself, not a parameter sweep, and does not count toward the two fix rounds of the stop-and-report step. Do not widen the shape to every node, since that is stricter than the request. State the final window and how it was found in the summary."
+   },
+   "rejected": [],
+   "commit": "650b113288b942cf9f66217bda1d65274a09ca0b"
+  }
+ ],
+ "no_gate": true,
+ "gate": null,
+ "winner": "cand-1",
+ "branch_now": "650b113288b942cf9f66217bda1d65274a09ca0b",
+ "skill_chars": 14513,
+ "learned_rules": 6
+}

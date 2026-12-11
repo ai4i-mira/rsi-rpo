@@ -1,0 +1,62 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-v3_sample1-20261121-s0",
+ "step": 2,
+ "ref": "8349be9a57848761b79c328176d748baf9e56545",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 1,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "P09-v08",
+  "G28-v01",
+  "C25-v08",
+  "P07-v10",
+  "G14-v04",
+  "C11-v06",
+  "G05-v04",
+  "C07-v22",
+  "P50-v09",
+  "P47-v06",
+  "G07-v07",
+  "G41-v07",
+  "P12-v07",
+  "G38-v06",
+  "G09-v09",
+  "P14-v01",
+  "C03-v02",
+  "C12-v04",
+  "C10-v08",
+  "P16-v04"
+ ],
+ "failed": [
+  "G07-v07",
+  "G09-v09",
+  "P07-v10",
+  "P47-v06"
+ ],
+ "probe": [],
+ "previous": {},
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A 'whenever within radius X, condition C' requirement written as one non-convex min(C_violation, X - range) row has a gradient that is zero or inactive on the wrong side of the zone boundary, so the SCP slack grows and the solve ends stopped_unbounded / max_w even when C alone is convex",
+    "rule": "For a requirement of the form 'whenever / once the chaser is within X of the target, condition C holds' where C is convex on its own (a cone with apex at the target, a speed limit, an offset band) and the trajectory ends at the target, do not encode the 'within X' test inside one non-convex row such as min(C_violation, X - range). Split it into rows the solver handles: (1) choose the first node k0 of the zone once, with a stated reason (for example the node where the nominal approach crosses X, read from one tagged baseline solve without this constraint), and record it in case_params.json; (2) add C as a CONVEX constraint on the window k0..end; (3) add a convex keep-in range <= X on that same window; (4) add a plain non-convex keep-out range >= X on the nodes before k0 (end the keep-out before the final approach, per the API). This enforces exactly the requested implication at the nodes. Keep the validation check in its original conditional form (C checked at every node whose range <= X, using the actual ranges), so the check does not depend on your chosen k0, and report k0 as an assumption. Use the single min() row only if the split is infeasible after one tagged re-run."
+   },
+   "rejected": [],
+   "commit": "a2de1241eafa6186034ea96f26a95151f863b0db"
+  }
+ ],
+ "no_gate": true,
+ "gate": null,
+ "winner": "cand-1",
+ "branch_now": "a2de1241eafa6186034ea96f26a95151f863b0db",
+ "skill_chars": 10811,
+ "learned_rules": 2
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A range-gated convex shape (cone or half-space 'inside X m') is encoded as a non-convex min()/callable-gate row whose switching kink and gate stall the solver, though the shape itself is convex and the approach is monotone in range",
+    "rule": "When a requirement applies a convex shape (a cone about an axis, a half-space, a ball) only 'inside X m' / 'within X m' of the target, do not write it as one non-convex row `min(X - range, cone)` or behind a trigger callable on range: the kink and the moving gate make the solve stall (max_iter / unbounded). Instead: (1) get a reference trajectory from a solve without the gated constraint (e.g. the baseline of `--diagnose`, or a first run with only the other constraints); (2) find the first node k where range <= X, and start the window a node or two earlier; (3) impose the convex SOC form (e.g. `cp.norm(lateral) <= tan(alpha) * axial`) on the fixed window `time_window_idx` from k to the end, with the same window in the validator. The validator must still judge the true gate (every node with range <= X), so if it flags a gated node before the window start, move the start earlier and re-run. This keeps the requested meaning: the shape is enforced wherever the chaser is inside X. State the window and how it was found in the summary."
+  }
+]

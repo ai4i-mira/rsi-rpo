@@ -1,0 +1,182 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v1-20261118-s0",
+ "step": 5,
+ "ref": "9f77d1d7e0e7116b8ded3f6222b059e2e7da6735",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C02",
+  "G30",
+  "C24",
+  "P09",
+  "C20",
+  "G07",
+  "G36",
+  "P35",
+  "P32",
+  "G29",
+  "C07",
+  "G33",
+  "P29",
+  "C25",
+  "G14",
+  "C22",
+  "P11",
+  "P25",
+  "P46",
+  "P16"
+ ],
+ "failed": [
+  "C20",
+  "G07",
+  "G14",
+  "G29",
+  "G30",
+  "P29"
+ ],
+ "probe": [
+  "C09",
+  "C23",
+  "G01",
+  "G03",
+  "G04",
+  "G09",
+  "G12",
+  "G32",
+  "C08",
+  "C11",
+  "C16",
+  "C18",
+  "G40",
+  "P15",
+  "P21",
+  "P31"
+ ],
+ "previous": {
+  "C08": "pass",
+  "C18": "pass",
+  "G04": "fail",
+  "G12": "fail",
+  "P21": "pass",
+  "C11": "pass",
+  "G09": "fail",
+  "C09": "fail",
+  "C16": "pass",
+  "C23": "fail",
+  "G01": "fail",
+  "G03": "fail",
+  "P15": "pass",
+  "P31": "pass",
+  "G32": "fail",
+  "G40": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Burn-detection deadband is set far above solver dust relative to the problem's delta-v scale (mm/s), so real small burns are not counted as burns by the constraint or by the validator and timing/count requirements are silently violated",
+    "rule": "When a requirement is about when burns happen or how many/how far apart they are (cooldown, minimum separation, thrust-allowed windows, burn counts), do not define 'a burn' with a deadband that is a sizeable fraction of the trajectory's delta-v. Before choosing it, check the scale of the delta-v in this problem (total is typically a few mm/s) and pick a detection threshold at least two orders of magnitude below the smallest burn you would still call a real maneuver, just above solver dust (about 1e-8 m/s). Use the same threshold in the constraint and in the validator, and print the burn list in the summary. Prefer constraints that force the action to exactly zero at forbidden nodes (convex norm <= 0) over thresholded soft ones; a validator that passes only because small real burns fall under its deadband is a wrong check."
+   },
+   "rejected": [],
+   "commit": "fe90cac7a82c76d3ade187efb11d54bbc4a6e635"
+  },
+  {
+   "edit": {
+    "op": "MODIFY",
+    "target": "r1",
+    "mechanism": "Agent spends its budget on repeated fix rounds and writes the report without ever applying the runner's final flag, so the work ends with no run marked final and nothing to judge",
+    "rule": "A run counts only if the runner's final flag was applied to it; a run number, a --tag text such as 'final', a folder name, or a PASS summary does not. Run every solve with `--final` from the first run onward, so that a final run exists even if you run out of time or turns; each later run you decide to put forward is also launched with `--final` (or labeled with `--mark-final <case>/<test>`), so exactly one run, the latest one you report, is final. Read the runner's output to confirm it says that run is now final. Stop fixing and write the report once two fix rounds have failed or when a check passes; never end the work, or write a final message, with no run marked final, whether the run passes or fails."
+   },
+   "rejected": [],
+   "commit": "9ac1cf52f9d190f668b40d808f2e7278e13d5ffc"
+  }
+ ],
+ "probe_baseline": {
+  "C08": "pass",
+  "C09": "pass",
+  "C11": "pass",
+  "C16": "pass",
+  "C18": "pass",
+  "C23": "pass",
+  "G01": "fail",
+  "G03": "pass",
+  "G04": "fail",
+  "G09": "fail",
+  "G12": "pass",
+  "G32": "pass",
+  "G40": "pass",
+  "P15": "pass",
+  "P21": "pass",
+  "P31": "pass"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C08": "pass",
+   "C09": "fail",
+   "C11": "pass",
+   "C16": "pass",
+   "C18": "pass",
+   "C23": "pass",
+   "G01": "pass",
+   "G03": "pass",
+   "G04": "pass",
+   "G09": "fail",
+   "G12": "fail",
+   "G32": "fail",
+   "G40": "fail",
+   "P15": "pass",
+   "P21": "pass",
+   "P31": "pass"
+  },
+  "cand-2": {
+   "C08": "pass",
+   "C09": "pass",
+   "C11": "pass",
+   "C16": "pass",
+   "C18": "pass",
+   "C23": "pass",
+   "G01": "fail",
+   "G03": "fail",
+   "G04": "fail",
+   "G09": "pass",
+   "G12": "pass",
+   "G32": "fail",
+   "G40": "pass",
+   "P15": "pass",
+   "P21": "pass",
+   "P31": "pass"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 4,
+   "R": 1,
+   "F0": 5,
+   "R0": 0,
+   "score": -2,
+   "accepted": false
+  },
+  {
+   "candidate": "cand-2",
+   "F": 4,
+   "R": 0,
+   "F0": 5,
+   "R0": 0,
+   "score": -1,
+   "accepted": false
+  }
+ ],
+ "winner": null,
+ "branch_now": "9f77d1d7e0e7116b8ded3f6222b059e2e7da6735",
+ "skill_chars": 9103,
+ "learned_rules": 1
+}

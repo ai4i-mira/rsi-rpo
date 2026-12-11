@@ -1,0 +1,12 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A 'within range D, stay inside a cone' requirement written as one always-active min() row function has a kink and a degenerate apex at the pinned terminal state, so the non-convex solve diverges instead of being posed as a time-split convex problem",
+    "rule": "(r4) A conditional zone requirement of the form 'while within range D of the target, stay inside a cone/region about the target' is a disjunction (outside D OR inside the region). Do not write it as a single always-active non-convex row such as min(a, b): the kink and the origin-centred apex make the SCP solve diverge. Instead split it in time into a conservative, stronger restriction: (1) run one tagged probe solve without the zone to see roughly when the range first drops to D; (2) pick an entry node k with margin, keep the chaser outside D on nodes 0..k with a smooth non-convex keep-out (radius slightly above D), and from node k+1 onward enforce the region as a convex SOC constraint, e.g. cp.norm([R, N]) <= tan(half) * (+/-T). Because this is stricter than the request, the requested meaning is kept. Keep the validation on the exact disjunction at the requested limit and tolerance, over all nodes. Applies to any 'whenever within X' conditional geometry requirement; try it before reporting non-convergence."
+  },
+  {
+    "op": "ADD",
+    "mechanism": "Cone window was shortened to avoid the solver degeneracy at an apex pinned to the zero terminal state, so the final nodes were never held to the requested cone and the self-check passed on a narrower window than the request",
+    "rule": "(r5) A requested window (for example a docking cone 'until contact' or 'over the last orbit') must cover every node the request names, including the final nodes; never end it early because the apex coincides with a pinned terminal state, and never validate on the shortened window. If the apex is degenerate for the solver, keep the full window and make the terminal point strictly interior by a tiny stated margin, e.g. cp.norm([R, N]) <= tan(half) * (-T) + eps with eps of about the validation tolerance or less (use the same eps in the check's limit and report it), rather than dropping nodes. Also do not add self-invented standoff or entry constraints unless the request states them; the validator must cover the same nodes the request covers, and the final report must list any node excluded. Check every node from the window start through the last node before declaring PASS."
+  }
+]

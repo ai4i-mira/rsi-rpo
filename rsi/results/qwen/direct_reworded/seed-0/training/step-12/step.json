@@ -1,0 +1,60 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v3_sample1-20261121-s0",
+ "step": 12,
+ "ref": "56a22d511b52934683b8f33ced7ad3ee3e84f5ee",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 1,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C17-v02",
+  "G10-v04",
+  "P15-v08",
+  "P06-v05",
+  "G12-v15",
+  "G40-v20",
+  "P14-v01",
+  "P50-v09",
+  "G43-v09",
+  "P47-v06",
+  "P37-v03",
+  "G28-v01",
+  "P09-v08",
+  "G11-v08",
+  "P44-v10",
+  "G04-v07",
+  "P25-v13",
+  "G03-v01",
+  "C13-v08",
+  "P24-v12"
+ ],
+ "failed": [
+  "G12-v15",
+  "P37-v03"
+ ],
+ "probe": [],
+ "previous": {},
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A whole-trajectory ratio (share of total delta-v) was split into per-node non-convex rows that each see only their own node, so the linearized cuts never capture the cross-node coupling and the SCP re-spreads burns instead of shifting them",
+    "rule": "(r10) For a requirement that couples many nodes through a ratio or share (for example at least a fraction of total delta-v spent in a window), do not build per-node non-convex rows or a norm-based func/jac: each linearized row sees only its own node's variables, so the solver cannot trade burns between nodes and stalls on the penalty cap. Write ONE global convex constraint instead (the sum-over-nodes pattern with a single row, e.g. emitted only at t == 0, as for a delta-v budget). With E = sum of ||a_t|| over the window and L = the same over the rest, share >= s means L <= c*E with c = (1-s)/s; E is convex, so replace it by its linear lower bound E >= sum_t u_t . a_t with fixed unit vectors u_t (taken once from the burn directions of the first plain solve of the other constraints, or the natural transfer direction), and require sum_{late} ||a_t|| <= c * sum_{window} u_t . a_t. This is sufficient for the requested share, so the requested value is not weakened; keep the validator on the true ratio at the closed window and the full requested share. Choose the u_t once; if that is infeasible, report it rather than sweeping."
+   },
+   "rejected": [],
+   "commit": "dde0eafcaa47b137ed8fcd0266abb03b6b39dfc2"
+  }
+ ],
+ "no_gate": true,
+ "gate": null,
+ "winner": "cand-1",
+ "branch_now": "dde0eafcaa47b137ed8fcd0266abb03b6b39dfc2",
+ "skill_chars": 17752,
+ "learned_rules": 10
+}

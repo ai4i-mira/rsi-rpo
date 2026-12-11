@@ -1,0 +1,12 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A whole-trajectory budget or share (sum over burns) was judged unenforceable because the runtime only takes per-step constraints, so it was left to the optimizer and checked only after the solve",
+    "rule": "A requested limit on a sum or share over many nodes (total or late delta-v, burn budget) must still be enforced in the solve; do not leave it validation-only. Write it as one convex constraint attached to a single trigger index that references every relevant self.a[k]. Bound the sum of norms directly when the form is convex. When the form is a share (L <= f*(L+E)), rewrite it as L <= f/(1-f)*E and replace E with the Cauchy-Schwarz lower bound sum(u_k . a_k), where u_k = a_ref_k/|a_ref_k| comes from the SCP reference action. That is a convex restriction that becomes exact at convergence. Validate the true share on the result. Only report 'cannot be enforced' after trying this."
+  },
+  {
+    "op": "ADD",
+    "mechanism": "Phase handoff gap: the keep-out window ends at one node and the cone window starts at the next, so the coast between them is unconstrained and the chaser crosses the boundary outside the cone",
+    "rule": "When a requirement switches from one phase to another (keep-out then approach cone, or 'inside R must be in cone'), the cone must already hold at the last node before the switch as well as at every node after it, since nodes are the only places constraints act. Overlap the windows by one node, or add a standoff so that node lies outside the sphere and inside the cone. In the validator, also check the cone at the node where the range first falls below the sphere radius. Then check in the figures that the path crosses the sphere boundary inside the cone. If the requirement is a state-gated condition, make the gate hold at the bracketing nodes and not only at the nodes where the gate is already true."
+  }
+]

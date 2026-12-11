@@ -1,0 +1,1266 @@
+{
+ "batch": "si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1",
+ "runs": [
+  {
+   "id": "C02",
+   "prompt": "A dead satellite sits roughly 25 m ahead of the target and about 8 m above it. Pass the target without coming within about 15 m of either object.",
+   "duration_min": 2.4,
+   "turns": 16,
+   "input_tokens": 691554,
+   "output_tokens": 17513,
+   "summary": "The scenario is built, run, and marked final. Validation passes, and the trajectory routes around both keep-outs as intended.\n\n**Result (final run `runs/dead_sat_pass_keepout__params-e53619d86f/2`)**\n- Solve: `optimal_inaccurate` after 16 iterations. The runner counts this as OK.\n- Validation: PASS.\n  - Target keep-out, minimum at the nodes: 15.025 m (limit 15 m, tol 0.01 m).\n  - Dead-satellite keep-out, minimum at the nodes: 15.002 m (limit 15 m, tol 0.01 m).\n  - Coast minimum to the target: 14.9994 m, inside tolerance. Coast minimum to the satellite: 14.9995 m, also inside tolerance. Both are informational.\n- Dashboard: `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/dead_sat_pass_keepout-runs-dead_sat_pass_keepout__params-e53619d86f-2/dashboard.html`\n- The R–T figure shows the chaser passing just below the target and clear of the satellite's sphere.\n\n**Scenario:** `OCP Gen Results/rpod-constraint-integration/scenarios/dead_sat_pass_keepout/` (mode: create-new)\n\n**Assumptions and choices**\n- The satellite sits at (R, T, N) = (+8, +25, 0) m in the target's RTN frame. \"Ahead\" is along-track (T), and \"above\" is radial (R).\n- The satellite is fixed in RTN. A real dead satellite drifts relative to the target, so this is a simplification.\n- Both 15 m keep-outs are active on every node, and the runtime enforces them along the coasts too.\n- I kept the default states: start at −100 m along-track and end at +100 m, a pass-by.\n- I chose the 0.01 m check tolerance before seeing results and did not change it.\n- The constraints are non-convex keep-outs, so they are enforced softly with slack. The solver met them at the nodes without any tightening margin.\n\n**Run history and a runner bug**\n- My first run (`.../runs/.../1`) solved and validated, but the summary printer crashed. The cause is an informational coast check I wrote, which reported a sample index as a node index. Run 1 is kept as a record, and its report still has the bad index. Run 2 uses the node interval instead. Run 2 is the one marked final.\n- The runner's `print_summary` indexes `worst_index` into the node time array, so any check that reports a coast-sample index will crash the printer. I did not patch the runtime, since the skill forbids editing `code/`. This is worth fixing upstream.\n\nNothing was committed. Git was blocked for this run, so the new files are untracked in the worktree.",
+   "used_diagnose": false,
+   "scenario": "dead_sat_pass_keepout",
+   "n_runs": 2,
+   "run_history": [
+    {
+     "run": "dead_sat_pass_keepout__params-e53619d86f/1",
+     "status": "PASS",
+     "solve": "optimal_inaccurate"
+    },
+    {
+     "run": "dead_sat_pass_keepout__params-e53619d86f/2",
+     "status": "PASS",
+     "solve": "optimal_inaccurate"
+    }
+   ],
+   "final_run": "dead_sat_pass_keepout__params-e53619d86f/2",
+   "status": "PASS",
+   "solve": "optimal_inaccurate",
+   "iterations": 16,
+   "checks": [
+    {
+     "name": "target_keep_out_min_range",
+     "passed": true,
+     "value": 15.02518912565903,
+     "limit": 15.0,
+     "tol": 0.01,
+     "units": "m",
+     "worst_index": 37
+    },
+    {
+     "name": "dead_sat_keep_out_min_range",
+     "passed": true,
+     "value": 15.0019221536517,
+     "limit": 15.0,
+     "tol": 0.01,
+     "units": "m",
+     "worst_index": 45
+    },
+    {
+     "name": "target_keep_out_min_range_coast",
+     "passed": true,
+     "value": 14.999416292286957,
+     "limit": 15.0,
+     "tol": 0.01,
+     "units": "m",
+     "worst_index": 36
+    },
+    {
+     "name": "dead_sat_keep_out_min_range_coast",
+     "passed": true,
+     "value": 14.999532733128579,
+     "limit": 15.0,
+     "tol": 0.01,
+     "units": "m",
+     "worst_index": 45
+    },
+    {
+     "name": "target_keep_out_between_nodes",
+     "passed": true,
+     "value": 0.0005826950073242188,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 36
+    },
+    {
+     "name": "dead_sat_keep_out_between_nodes",
+     "passed": true,
+     "value": 0.0004673004150390625,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 45
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -9.98941707611084,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 36
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 15.02518912565903,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 37
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "Pass the target without coming within about 15 m of the target or of a dead satellite that sits about 25 m ahead of the target (along-track) and about 8 m above it (radial). Keep both 15 m keep-outs for the whole trajectory.",
+    "target_keep_out_m": 15.0,
+    "debris_keep_out_m": 15.0,
+    "debris_R_m": 8.0,
+    "debris_T_m": 25.0,
+    "debris_N_m": 0.0,
+    "check_tol_m": 0.01,
+    "constraint_label": "dead_sat_pass_keepout"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/C02/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/dead_sat_pass_keepout/runs/dead_sat_pass_keepout__params-e53619d86f/2/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# Pass the target clear of a dead satellite\n\n**Requirement:** pass the target without coming within about 15 m of the target or of a dead\nsatellite that sits about 25 m ahead of the target (along-track) and about 8 m above it (radial).\n\n**Assumptions:** the satellite is fixed at (R, T, N) = (8, 25, 0) m in the target's RTN frame.\n\"Above\" is the radial (R) direction. The default pass-by is kept (start -100 m along-track,\nend +100 m along-track).\n\n**Constraints (RTN, target at origin, r = position):**\n\n1. Target keep-out (non-convex, every node, coasts enforced): |r| >= 15 m.\n2. Dead satellite keep-out (non-convex, every node, coasts enforced): |r - (8, 25, 0)| >= 15 m.\n\n**Checks:** both minimum distances at the nodes against 15 m with a 0.01 m tolerance (counted);\nthe coast minima are informational.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "C19",
+   "prompt": "The target is tumbling and its appendages sweep out a sphere of roughly 15 m. Stay outside that sphere until the final approach, then dock from behind inside a 10 degree cone, entering the sphere no earlier than about half an hour before contact.",
+   "duration_min": 2.1,
+   "turns": 16,
+   "input_tokens": 406007,
+   "output_tokens": 23135,
+   "summary": "The scenario solved and passes every counted check on the first run. It is marked as the final run.\n\n**Scenario:** `koz15_entry30_cone10_dock`, under `OCP Gen Results/rpod-constraint-integration/scenarios/koz15_entry30_cone10_dock/`. Run folder: `runs/koz15_entry30_cone10_dock__params-03b9f1a08b/1/`.\n\n**Results (validation PASS, solver `optimal_inaccurate` after 8 iterations):**\n- `keepout_sphere_15m`: worst 15 m at step 68, limit 15 m. The constraint is active there.\n- `final_approach_cone_behind_10deg`: worst 1.8e-7 m at step 73, limit 0. Also active.\n- `sphere_entry_lead_before_contact` (informational): the chaser first enters the sphere 30.9 min before contact.\n- `scenario_keep_out`: 22.5 m minimum, against the 5 m runtime requirement.\n- `docks_at_end_not_early`: 0 early-docking nodes.\n\n**Decisions I made, since no one could be asked:**\n- **Contact** is node 73 (`n_time-2`, t = 27,151 s), where the chaser first reaches the target. The docked terminal state is node 74.\n- **Sphere:** 15 m keep-out on every node up to the last one at least 1800 s before contact (nodes 0–68). It is non-convex and also enforced along the coast between nodes. The first possible entry is between nodes 68 and 69, so entry falls between about 25 and 31 min before contact. \"About half an hour\" is satisfied.\n- **Cone:** \"from behind\" is read as the −T (along-track, behind the target) axis. The 10° half-angle cone has its apex at the target and is convex. It applies from node 69 (the first node after the keep-out) through the end.\n- **Terminal state:** I changed `default_final_state_roe` from the pass-by value `[0, 100, 0, 0, 0, 0]` to zeros, because the requirement ends in docking. `initial_state_roe` stays at its default.\n- **Tolerances:** 1 mm on both counted checks, chosen before running.\n- **Label:** `koz15_entry30_cone10_dock`, which I chose.\n\nI did not commit anything, and I did not use git (blocked in this run). The `findfont: Segoe UI` lines in the output are harmless font-substitution warnings from matplotlib.",
+   "used_diagnose": false,
+   "scenario": "koz15_entry30_cone10_dock",
+   "n_runs": 1,
+   "run_history": [
+    {
+     "run": "koz15_entry30_cone10_dock__params-03b9f1a08b/1",
+     "status": "PASS",
+     "solve": "optimal_inaccurate"
+    }
+   ],
+   "final_run": "koz15_entry30_cone10_dock__params-03b9f1a08b/1",
+   "status": "PASS",
+   "solve": "optimal_inaccurate",
+   "iterations": 8,
+   "checks": [
+    {
+     "name": "keepout_sphere_15m",
+     "passed": true,
+     "value": 15.000001383742019,
+     "limit": 15.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 68
+    },
+    {
+     "name": "final_approach_cone_behind_10deg",
+     "passed": true,
+     "value": 1.7663587417281514e-07,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 73
+    },
+    {
+     "name": "sphere_entry_lead_before_contact",
+     "passed": true,
+     "value": 30.870054976136696,
+     "limit": null,
+     "tol": null,
+     "units": "min",
+     "worst_index": null
+    },
+    {
+     "name": "keepout_sphere_15m_between_nodes",
+     "passed": true,
+     "value": -2.86102294921875e-06,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 63
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -17.5595703125,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 22.510909787677054,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "constraint_label": "koz15_entry30_cone10_dock",
+    "requirement": "The target is tumbling and its appendages sweep out a sphere of roughly 15 m. Stay outside that sphere until the final approach, then dock from behind inside a 10 degree cone, entering the sphere no earlier than about half an hour before contact.",
+    "keep_out_radius_m": 15.0,
+    "entry_lead_sec": 1800.0,
+    "cone_half_angle_deg": 10.0
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/C19/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/koz15_entry30_cone10_dock/runs/koz15_entry30_cone10_dock__params-03b9f1a08b/1/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# koz15_entry30_cone10_dock\n\n**Requirement.** The target is tumbling and its appendages sweep out a sphere of roughly 15 m. Stay outside that sphere until the final approach, then dock from behind inside a 10 degree cone, entering the sphere no earlier than about half an hour before contact.\n\nRTN frame: R radial, T along-track, N orbit normal; target at the origin. Contact is taken as node n-2 (the chaser is at the target from there, as the runner's dock check expects); node n-1 is the docked terminal state.\n\n## Constraints\n\n1. **Keep-out sphere (non-convex, enforced between nodes too).** For every node k with t_k <= t_contact - 1800 s (nodes 0..68):\n   `||r_k|| >= 15 m`, with `r = [R, T, N]`. The chaser therefore cannot be inside the sphere until about 30 minutes before contact.\n2. **Final approach cone (convex).** For every node k from the first node after the keep-out (node 69) to the end (node 74):\n   `sqrt(R^2 + N^2) <= tan(10 deg) * (-T)`. The cone apex is the target and it opens behind the target along -T, so the chaser docks from behind.\n\n## Parameters (`case_params.json`)\n\n- `keep_out_radius_m` = 15 (sphere radius).\n- `entry_lead_sec` = 1800 (earliest sphere entry, measured before contact).\n- `cone_half_angle_deg` = 10.\n- `default_final_state_roe` = zeros (dock with the target). Changed from the pass-by default because the requirement ends with docking.\n- `initial_state_roe` kept at the default `[0, -100, 0, 0, 0, 0]`.\n\n## Validation\n\n- `keepout_sphere_15m`: range >= 15 m on nodes 0..68, tolerance 1 mm.\n- `final_approach_cone_behind_10deg`: lateral - tan(10 deg) * (-T) <= 0 on nodes 69..74, tolerance 1 mm.\n- `sphere_entry_lead_before_contact` (informational): time between first in-sphere coast sample and contact.\n- Plus the runner's `scenario_keep_out` and `docks_at_end_not_early` checks.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "C22",
+   "prompt": "The chaser must stay in view of the target's forward-facing camera, which has a 30 degree half-angle around the along-track axis ahead of the target, from around 60 m in until docking.",
+   "duration_min": 2.4,
+   "turns": 20,
+   "input_tokens": 782673,
+   "output_tokens": 20838,
+   "summary": "The FOV constraint is in place as a create-new scenario, `chaser_fov_cone`. The final run (`entry20`) passes validation and the solve is optimal in 4 iterations.\n\n**Final run:** `OCP Gen Results/rpod-constraint-integration/scenarios/chaser_fov_cone/runs/chaser_fov_cone__params-e783e30997/entry20/`\n**Dashboard:** `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/chaser_fov_cone-runs-chaser_fov_cone__params-e783e30997-entry20/dashboard.html`\n\n**Checks, as printed:**\n- `fov_forward_cone_within_range`: PASS, worst 7.6e-7 m at step 59 (limit 0, tol 1 mm)\n- `fov_range_keep_out_before_entry`: PASS, min range 61.004 m at step 18 (limit 61 m)\n- `scenario_keep_out`: PASS, min 9.84 m at step 59 (limit 5 m)\n- `docks_at_end_not_early`: PASS, 0 early-docked nodes\n- Informational, not counted: `fov_range_keep_out_before_entry_between_nodes` (7.6e-6, ok), `scenario_keep_out_between_nodes` (ok)\n\n**Math (RTN, target at origin):** the requirement is `range >= 60 m OR sqrt(R² + N²) <= tan(30°)·T` at every node. The solver enforces it as:\n- nodes 0–19: range ≥ 61 m (non-convex keep-out, 1 m margin)\n- nodes 20–74: `sqrt(R² + N²) <= tan(30°)·T` (convex cone, apex at the target, axis +T)\n\n**Choices I made without a user to ask:**\n- **Final state changed to docking** `[0,0,0,0,0,0]`, because the requirement runs \"until docking\". The default pass-by end state was replaced.\n- **Entry node k = 20.** The baseline probe (no FOV constraint, `probe-baseline`) first reaches 60 m between nodes 23 and 24. Node 20 (nominal range ≈ 71 m) gives about 10 m of margin.\n- **The solve is stricter than the request in time.** The cone is required from node 20 onward, even while the chaser is beyond 60 m. This is the conservative split for the disjunction; the request's meaning is kept, but the cone applies earlier than literally asked.\n- **Initial state** kept at the default `[0, -100, 0, 0, 0, 0]`.\n- **Tolerance** 1 mm, set before seeing results and not changed.\n\n**Trajectory check:** the chaser crosses from behind the target to the forward side at about 61–75 m range (node 18–20), swings out to roughly 145 m ahead, then comes back in along the cone boundary and docks at step 73. The approach is genuine, not a trivial wait at the target.\n\n**Limitations:**\n- The cone is checked at the nodes. The between-node coast of the cone is not enforced, so the trajectory could briefly leave the cone between nodes.\n- I made one fix during the work: my first cone draft used the T and N components instead of R and N as the lateral pair. It was corrected before any solve.\n\nTwo runs are kept in the history: `probe-baseline` (no FOV constraint, validation FAIL at step 24 with 36.9 m excess, as expected) and `entry20` (final). No git commands were used.",
+   "used_diagnose": false,
+   "scenario": "chaser_fov_cone",
+   "n_runs": 2,
+   "run_history": [
+    {
+     "run": "chaser_fov_cone__params-111d636dea/probe-baseline",
+     "status": "FAIL",
+     "solve": "optimal"
+    },
+    {
+     "run": "chaser_fov_cone__params-e783e30997/entry20",
+     "status": "PASS",
+     "solve": "optimal"
+    }
+   ],
+   "final_run": "chaser_fov_cone__params-e783e30997/entry20",
+   "status": "PASS",
+   "solve": "optimal",
+   "iterations": 4,
+   "checks": [
+    {
+     "name": "fov_forward_cone_within_range",
+     "passed": true,
+     "value": 7.565837973899647e-07,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "fov_range_keep_out_before_entry",
+     "passed": true,
+     "value": 61.004412018372705,
+     "limit": 61.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 18
+    },
+    {
+     "name": "fov_range_keep_out_before_entry_between_nodes",
+     "passed": true,
+     "value": 7.62939453125e-06,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 17
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -4.894914627075195,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 9.83659603642637,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "The chaser must stay in view of the target's forward-facing camera, a 30 degree half-angle cone around the along-track (+T) axis ahead of the target, from about 60 m range until docking.",
+    "fov_half_angle_deg": 30.0,
+    "fov_range_m": 60.0,
+    "fov_keepout_margin_m": 1.0,
+    "fov_entry_idx": 20,
+    "fov_tol_m": 0.001,
+    "constraint_label": "chaser_fov_cone"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/C22/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/chaser_fov_cone/runs/chaser_fov_cone__params-e783e30997/entry20/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# Chaser camera field of view (chaser_fov_cone)\n\n**Requirement.** The chaser must stay in view of the target's forward-facing camera, a 30 degree half-angle\ncone around the along-track (+T) axis ahead of the target, from about 60 m range until docking.\n\n**Math (RTN, target at origin, per node t).** Let r = (R, T, N).\n- Requirement: `range(t) >= 60 m  OR  sqrt(R^2 + N^2) <= tan(30 deg) * T`.\n- Solver split (conservative, entry node k from the probe):\n  - nodes 0..k-1: `range >= 61 m` (non-convex keep-out, margin 1 m);\n  - nodes k..N-1: `sqrt(R^2 + N^2) - tan(30 deg) * T <= 0` (convex second-order cone).\n- Validation: over all nodes, `range < 60 m => sqrt(R^2+N^2) - tan(30 deg) * T <= 1e-3 m`.\n\n**Assumptions and choices.**\n- Docking end state `[0,0,0,0,0,0]` since the requirement runs until docking (the default pass-by end state is replaced).\n- Keep-out margin 1 m (keep-out radius 61 m) before the entry node.\n- Entry node k = 20 (`fov_entry_idx`). The baseline probe (no FOV constraint) first reaches 60 m between nodes 23 and 24; node 20 gives about 10 m of margin (nominal range about 71 m there).\n- The solve is stricter than the request in time: the forward cone is required from node 20 on, not only while within 60 m.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G01",
+   "prompt": "End 100 m ahead of the target. Two consecutive maneuvers can never be closer than 37 minutes apart.",
+   "duration_min": 1.8,
+   "turns": 19,
+   "input_tokens": 912449,
+   "output_tokens": 20667,
+   "summary": "The scenario `min_burn_spacing_37min` solved to optimal in one iteration and passes all three checks. I marked it as the final run. Nothing is committed, and git was not used.\n\n**Result:** PASS\n- `burn_off_slot`: worst 3.4e-13 m/s against a 1e-4 m/s limit.\n- `min_burn_spacing`: burns at nodes 1, 13, 61 and 73. The smallest gap is 4463 s, against the 2220 s minimum.\n- `end_100m_ahead`: final RTN position is (0, 100, 0) m, within 1.8e-6 m of the target.\n- Scenario-wide keep-out: worst 8.9 m against a 5 m limit. It passes.\n\n**Files:** `OCP Gen Results/rpod-constraint-integration/scenarios/min_burn_spacing_37min/`\n- Run folder: `runs/min_burn_spacing_37min__params-9a9076e1f1/baseline-37min/`\n- Dashboard: `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/min_burn_spacing_37min-runs-min_burn_spacing_37min__params-9a9076e1f-183adc1d3e/dashboard.html`\n\n**Choices I made, since the request left them open:**\n- **Mode:** create-new, with a new label. Nothing existing was touched.\n- **End state:** 100 m ahead is the default final state `[0, 100, 0, 0, 0, 0]`, which is a pass-by. The start state stays at the default `[0, -100, 0, 0, 0, 0]`.\n- **Spacing rule:** \"never closer than 37 min\" is a disjunction, so it is not convex. I enforced it with a slot grid. Burns are allowed only on every 6th node, which is 37.19 min apart. Any two burns are therefore at least 37 min apart. This is stricter than the request.\n- **Grid position:** anchored backwards from node 73, which gives slots 1, 7, ..., 73. Nodes 0 and 74 cannot burn. I anchored at 73 to follow the skill's slot-anchoring rule (r2) and keep a burn slot before the end.\n- **Burn threshold:** a node counts as a burn when |a| > 1e-4 m/s. Off-slot burns are limited to that same 1e-4 m/s.\n\n**Not verified:** the minimum gap in the solution is well above 37 min, so the grid may not be the binding constraint here. I did not test whether the solve would reach the same trajectory without it.",
+   "used_diagnose": false,
+   "scenario": "min_burn_spacing_37min",
+   "n_runs": 1,
+   "run_history": [
+    {
+     "run": "min_burn_spacing_37min__params-9a9076e1f1/baseline-37min",
+     "status": "PASS",
+     "solve": "optimal"
+    }
+   ],
+   "final_run": "min_burn_spacing_37min__params-9a9076e1f1/baseline-37min",
+   "status": "PASS",
+   "solve": "optimal",
+   "iterations": 1,
+   "checks": [
+    {
+     "name": "burn_off_slot",
+     "passed": true,
+     "value": 3.401843379743903e-13,
+     "limit": 0.0,
+     "tol": 0.0001,
+     "units": "m/s",
+     "worst_index": 5
+    },
+    {
+     "name": "min_burn_spacing",
+     "passed": true,
+     "value": 4463.140478477595,
+     "limit": 2220.0,
+     "tol": 0.001,
+     "units": "s",
+     "worst_index": 73
+    },
+    {
+     "name": "end_100m_ahead",
+     "passed": true,
+     "value": 1.8245332512190943e-06,
+     "limit": 1.0,
+     "tol": 0.0,
+     "units": "m",
+     "worst_index": 74
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -3.9276819229125977,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 36
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 8.948838367572256,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 37
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "End 100 m ahead of the target. Two consecutive maneuvers can never be closer than 37 minutes apart.",
+    "min_burn_spacing_min": 37.0,
+    "burn_threshold_mps": 0.0001,
+    "burn_gap_tol_s": 0.001,
+    "off_slot_tol_mps": 0.0001,
+    "final_ahead_m": 100.0,
+    "final_pos_tol_m": 1.0,
+    "constraint_label": "min_burn_spacing_37min"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G01/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/min_burn_spacing_37min/runs/min_burn_spacing_37min__params-9a9076e1f1/baseline-37min/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# min_burn_spacing_37min\n\n**Requirement:** End 100 m ahead of the target. Two consecutive maneuvers can never be closer than 37 minutes apart.\n\n## Setup\n\n- Start: `[0, -100, 0, 0, 0, 0]` ROE (default, about 100 m behind the target).\n- End: `[0, 100, 0, 0, 0, 0]` ROE (default, about 100 m ahead along +T; pass-by).\n- Horizon: 75 nodes over 5 target orbits, so dt = 371.9 s (6.20 min).\n\n## Constraint: minimum 37 min between consecutive burns\n\nLet `t_k` be the times of burns (nodes with a non-zero impulse). The rule is `t_{k+1} - t_k >= 37 min = 2220 s`.\n\nThis is a disjunction (either no burn, or the next burn is at least 2220 s away), so it is not convex. It is enforced by a slot grid, which is a stricter restriction:\n\n- Stride: `ceil(2220 s / 371.93 s) = 6` nodes, so the grid gap is 2231.6 s (37.19 min).\n- Slots are anchored backwards from node `n_time-2 = 73`: `{1, 7, 13, ..., 67, 73}`.\n- Constraint `burn_slot_grid_37min` (convex): `a[t] == 0` for every node off the slots.\n\nAny two burns are on slots, so their gap is a multiple of 6 nodes, which is at least 2231.6 s. The spacing requirement therefore holds at every node.\n\nChoices made here (not specified in the request):\n- The grid excludes node 0 and node 74. Only nodes 1, 7, ..., 73 may burn.\n- The grid is anchored at node 73 so that a burn slot exists right before the end.\n\n## Validation\n\n- `burn_off_slot`: |a| <= 1e-4 m/s on every off-slot node (same set as the constraint).\n- `min_burn_spacing`: smallest gap between consecutive burns (|a| > 1e-4 m/s) >= 2220 s - 1e-3 s.\n- `end_100m_ahead`: final RTN position within 1 m of `[0, 100, 0]` m.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G02",
+   "prompt": "Dock with the target. Once the chaser is within 50 m, its range to the target must only decrease until contact.",
+   "duration_min": 3.3,
+   "turns": 21,
+   "input_tokens": 1061514,
+   "output_tokens": 28335,
+   "summary": "The dock-and-monotone-range scenario is built, solved, and marked final. The final run passes every counted check, but its solver status is `optimal_inaccurate`.\n\n**Final run:** `OCP Gen Results/rpod-constraint-integration/scenarios/dock_range_gate_50m/runs/dock_range_gate_50m__params-9f30914714/gate-k34-v2/`\n- Dashboard: `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/dock_range_gate_50m-runs-dock_range_gate_50m__params-9f30914714-gate-k34-v2/dashboard.html`\n- Checks, all PASS:\n  - `outside_gate_before_entry`: worst 51.69 m at node 33 (limit 50 m).\n  - `inside_gate_at_entry`: 49.97 m at node 34.\n  - `range_nonincreasing_after_entry`: worst increase −7e-9 m over nodes 34–73.\n  - `range_coast_nonincreasing_after_entry` (informational): worst increase about 0.\n  - `scenario_keep_out`: 10.18 m minimum (limit 5 m).\n  - `docks_at_end_not_early`: 0 early nodes.\n- The between-node checks are informational and all satisfied. The range profile reaches 0 at node 73 and stays there.\n\n**How I read the request**\n- **Mode:** create-new. Label `dock_range_gate_50m`, files under `OCP Gen Results/rpod-constraint-integration/scenarios/`.\n- **Docking:** `default_final_state_roe` is set to the zero state, so the chaser docks with the target.\n- **Entry node:** the requirement depends on when the chaser crosses 50 m, which the solver chooses. I fixed the entry at node 34, the first node within 50 m in an ungated probe run (49.1 m; node 33 was 51.1 m).\n- **Constraints as written:**\n  1. Outside the 50 m gate on nodes 0–33.\n  2. Inside the gate at node 34.\n  3. Range rate `(r·v)/‖r‖ ≤ 0` on nodes 34–73, with a 1e-4 m/s tolerance.\n- **Stricter than requested:** forcing the chaser outside the gate before node 34 makes the entry node exact. Any solution of this scenario satisfies the request, but the scenario excludes some solutions that would also satisfy it.\n- **Tolerances (chosen before the final run):** 1 mm on range checks, 1e-4 m/s on the rate row.\n\n**Run history (kept, not deleted)**\n- `probe-no-gate`: ungated probe, used to pick node 34. Its validation failed as expected.\n- `gate-k34`: first gated run. Its validation crashed on a `NameError`, which was my bug: I had dropped an import while fixing a check. The solve itself had finished.\n- `gate-k34-v2`: the fixed run, marked final. I then added the README and re-marked this run final to rebuild the dashboard.\n\n**Caveats**\n- The solve status is `optimal_inaccurate`. The runner counts it as a solved status, and the trajectory checks above are what I verified.\n- The range plot (`figs/range_gate_50m.png`) shows the range falling monotonically from node 34 to contact.\n- Git was blocked for this run, so nothing is committed. The new files and outputs are in the worktree; `OCP Gen Results/` is untracked.",
+   "used_diagnose": false,
+   "scenario": "dock_range_gate_50m",
+   "n_runs": 3,
+   "run_history": [
+    {
+     "run": "dock_range_gate_50m__params-d9e0561d63/probe-no-gate",
+     "status": "FAIL",
+     "solve": "optimal"
+    },
+    {
+     "run": "dock_range_gate_50m__params-9f30914714/gate-k34",
+     "status": "ERROR",
+     "solve": "optimal_inaccurate"
+    },
+    {
+     "run": "dock_range_gate_50m__params-9f30914714/gate-k34-v2",
+     "status": "PASS",
+     "solve": "optimal_inaccurate"
+    }
+   ],
+   "final_run": "dock_range_gate_50m__params-9f30914714/gate-k34-v2",
+   "status": "PASS",
+   "solve": "optimal_inaccurate",
+   "iterations": 12,
+   "checks": [
+    {
+     "name": "outside_gate_before_entry",
+     "passed": true,
+     "value": 51.68562120071513,
+     "limit": 50.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 33
+    },
+    {
+     "name": "inside_gate_at_entry",
+     "passed": true,
+     "value": 49.96810373479781,
+     "limit": 50.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 34
+    },
+    {
+     "name": "range_nonincreasing_after_entry",
+     "passed": true,
+     "value": -7.340176648478645e-09,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 73
+    },
+    {
+     "name": "range_coast_nonincreasing_after_entry",
+     "passed": true,
+     "value": -2.2488095245303186e-11,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": null
+    },
+    {
+     "name": "outside_range_gate_before_entry_between_nodes",
+     "passed": true,
+     "value": -1.7156410217285156,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 32
+    },
+    {
+     "name": "range_nonincreasing_after_entry_between_nodes",
+     "passed": true,
+     "value": -5.9603793488349766e-05,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 71
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -5.181378364562988,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 10.180553052993007,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "constraint_label": "dock_range_gate_50m",
+    "requirement": "Dock with the target. Once the chaser is within 50 m, its range to the target must only decrease until contact.",
+    "range_gate_m": 50.0,
+    "range_gate_enabled": true,
+    "entry_node_idx": 34,
+    "range_tol_m": 0.001,
+    "rate_tol_mps": 0.0001
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G02/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/dock_range_gate_50m/runs/dock_range_gate_50m__params-9f30914714/gate-k34-v2/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# dock_range_gate_50m\n\n**Requirement:** Dock with the target. Once the chaser is within 50 m, its range to the target must only decrease until contact.\n\n**Start / end:** initial state `[0, -100, 0, 0, 0, 0]` ROE (about 100 m behind the target); final state `[0, 0, 0, 0, 0, 0]` (docked with the target).\n\n## Constraints (RTN, r = position, v = velocity, gate G = 50 m)\n\nLet k = `entry_node_idx` = 34, the first node where the nominal (ungated) approach is within 50 m.\n\n1. **Outside the gate before entry** (non-convex, nodes 0..k-1, coast-enforced):\n   `G - ||r_t|| <= 0`.\n2. **Inside the gate at entry** (convex, node k): `||r_k|| <= G`.\n3. **Range never increases from entry until contact** (non-convex, nodes k..n-2, coast-enforced):\n   `(r_t . v_t) / ||r_t|| <= 0` (range rate non-positive), with tolerance 1e-4 m/s on the row.\n\nBecause the range cannot increase once inside the gate, entry at node k and a non-increasing range from k onward\ntogether enforce the requirement at all later nodes. Requiring the chaser to be outside the gate before node k\nmakes the entry node exact, so no earlier entry is possible; this is a stricter restriction than the request and\nis a stated choice.\n\n**Validation (nodes):** outside before k (tol 1 mm), inside at k (tol 1 mm), and `range[t+1] - range[t] <= 1 mm` for t = k..n-2.\nA coast-sample version (informational) checks the same monotonicity between nodes.\n\n**Dock:** the runner's `docks_at_end_not_early` check ensures the chaser does not dock early and wait.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G07",
+   "prompt": "New docking scenario: inside 40 m of range, the line from the target to the chaser may not be more than 25 degrees from the direction ahead of the target (the positive along-track direction).",
+   "duration_min": 4.5,
+   "turns": 27,
+   "input_tokens": 813810,
+   "output_tokens": 28607,
+   "summary": "The cone scenario is written, run, and marked final. Validation **PASS** and the solve status is **optimal_inaccurate**, which the runner does not treat as a failure. The final run is `docking_cone40m_25deg__params-bd75af9edc/entry36-final`, and its dashboard is at `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/docking_cone40m_25deg-runs-docking_cone40m_25deg__params-bd75af9edc-94776dde0c/dashboard.html`.\n\n**Constraint (RTN, target at origin)**\n- Requirement at each node: (‖r‖ ≥ 40 m) OR (‖[R, N]‖ ≤ tan 25° · T). Inside 40 m, the line of sight must stay within 25° of +T.\n- The disjunction is non-convex, so I split it in time, as the skill's rule r4 describes:\n  - Nodes 0–36: non-convex keep-out at 42 m. This is stricter than needed, and the solver still meets it.\n  - Nodes 37 onward: convex second-order cone ‖[R, N]‖ ≤ tan 25° · T, apex at the target. This is also stricter than the request, because it applies outside 40 m too.\n- Validation checks the exact disjunction at every node, with min(40 − ‖r‖, cone excess) ≤ 1 mm.\n\n**Choices I made (unattended run)**\n- **Final state:** `[0,0,0,0,0,0]`, docking at the target. I read \"docking scenario\" as the intent. The default pass-by end state would not fit.\n- **Start state:** unchanged, `[0,-100,0,0,0,0]`.\n- **entry_idx = 36:** a probe solve without the cone shows range falling through 42 m at node 37 (40.17 m). Node 36 is at 43.45 m, so I placed the entry there.\n- **Boundary:** I treated exactly 40 m as outside the zone.\n- **Validation tolerance:** 1 mm.\n- **Probe run:** `probe-no-cone` is kept as a non-final record.\n\n**Checks on the final run**\n\n| Check | Result | Counts? |\n|---|---|---|\n| `range40_or_plusT_cone25` | PASS, worst 2.1e-7 m (limit 0, tol 1e-3 m) | yes |\n| `scenario_keep_out` | PASS, min 14.83 m (limit 5 m) | yes |\n| `docks_at_end_not_early` | PASS, 0 early nodes | yes |\n| `los_angle_from_plusT_inside_40m` | 25.0° worst at step 61 (limit 25°, tol 0.1°) | info |\n| `outside_42m_before_entry_between_nodes` | 8e-5 (limit 0) | info |\n| `scenario_keep_out_between_nodes` | −9.9 (satisfied) | info |\n\n**Caveats**\n- The cone is convex and enforced only at nodes, as the framework judges it. The figure `los_angle_from_plusT_within_40m.png` shows the between-node coast going to about 28° at around 4.8 orbits, and rising sharply near the dock. The sharp rise is the LOS angle becoming ill-conditioned at sub-metre range. These are informational, not failures.\n- I made one fix in my own validator and re-ran. The informational angle check and its plot used a 1e-9 m threshold, and at the docked node the angle was undefined (it reported 135°). I now exclude nodes within 1 cm of the target, matching `docks_at_end_not_early`. This does not affect the pass/fail check.\n- Git was not used, as instructed.\n\nIf you want the cone enforced on the coasts too, I can add a coast-enforced formulation. That would be non-convex, so it may solve less cleanly.",
+   "used_diagnose": false,
+   "scenario": "docking_cone40m_25deg",
+   "n_runs": 4,
+   "run_history": [
+    {
+     "run": "docking_cone40m_25deg__params-3f352cfdd0/probe-no-cone",
+     "status": "PASS",
+     "solve": "optimal"
+    },
+    {
+     "run": "docking_cone40m_25deg__params-bd75af9edc/entry36",
+     "status": "ERROR",
+     "solve": "optimal_inaccurate"
+    },
+    {
+     "run": "docking_cone40m_25deg__params-bd75af9edc/entry36-recheck",
+     "status": "PASS",
+     "solve": "optimal_inaccurate"
+    },
+    {
+     "run": "docking_cone40m_25deg__params-bd75af9edc/entry36-final",
+     "status": "PASS",
+     "solve": "optimal_inaccurate"
+    }
+   ],
+   "final_run": "docking_cone40m_25deg__params-bd75af9edc/entry36-final",
+   "status": "PASS",
+   "solve": "optimal_inaccurate",
+   "iterations": 33,
+   "checks": [
+    {
+     "name": "range40_or_plusT_cone25",
+     "passed": true,
+     "value": 2.1306738664078234e-07,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 74
+    },
+    {
+     "name": "los_angle_from_plusT_inside_40m",
+     "passed": true,
+     "value": 24.99999864745101,
+     "limit": 25.0,
+     "tol": 0.1,
+     "units": "deg",
+     "worst_index": 61
+    },
+    {
+     "name": "outside_42m_before_entry_between_nodes",
+     "passed": true,
+     "value": 8.392333984375e-05,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 34
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -9.906064987182617,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 14.833933513409791,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "New docking scenario: inside 40 m of range, the line from the target to the chaser may not be more than 25 degrees from the direction ahead of the target (the positive along-track, +T, direction). The scenario docks with the target.",
+    "cone_enabled": 1,
+    "range_m": 40.0,
+    "half_angle_deg": 25.0,
+    "entry_idx": 36,
+    "entry_keepout_radius_m": 42.0,
+    "tol_m": 0.001,
+    "constraint_label": "docking_cone40m_25deg"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G07/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/docking_cone40m_25deg/runs/docking_cone40m_25deg__params-bd75af9edc/entry36-final/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# Docking cone within 40 m\n\n**Requirement.** Inside 40 m of range, the line from the target to the chaser may not be more than\n25 degrees from the direction ahead of the target (+T, along-track). The scenario docks with the target.\n\n**Math (RTN, target at origin).** With r = [R, T, N]:\n\n- Requirement at each node: (||r|| >= 40 m) OR (||[R, N]|| <= tan(25 deg) * T).\n- Split used in the solve (stricter, so the requirement holds):\n  - nodes 0..entry_idx: ||r|| >= 42 m (non-convex keep-out, enforced between nodes too);\n  - nodes entry_idx+1..end: ||[R, N]|| <= tan(25 deg) * T (convex second-order cone, apex at target).\n- Validation: min(40 - ||r||, ||[R, N]|| - tan(25 deg) * T) <= 1 mm at every node.\n\n**Defaults chosen.** Start [0, -100, 0, 0, 0, 0] (unchanged). End [0, 0, 0, 0, 0, 0] (docking, since the\nscenario is a docking scenario). entry_idx is set from a probe solve without the cone.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G09",
+   "prompt": "Dock with the target. Whenever the chaser is within 6 m of the target, its relative speed must stay under 6 cm per minute.",
+   "duration_min": 3.1,
+   "turns": 18,
+   "input_tokens": 814705,
+   "output_tokens": 30273,
+   "summary": "The scenario `dock_speed_6m` solves to optimal and passes validation, and it is marked as the final run.\n\n**Result**\n- Final run: `OCP Gen Results/rpod-constraint-integration/scenarios/dock_speed_6m/runs/dock_speed_6m__params-2487688497/entry55-mmps`\n- Dashboard: `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/dock_speed_6m-runs-dock_speed_6m__params-2487688497-entry55-mmps/dashboard.html`\n- Checks: `speed_within_6m` PASS (worst 1.000 mm/s at step 71, limit 1 mm/s). The scenario-wide keep-out passes (min 5.01 m before 80%), and `docks_at_end_not_early` passes.\n- The chaser docks at node 73 and stays at zero at node 74.\n\n**Choices I made (no one was available to ask)**\n- **Reading:** \"within 6 m\" means the range to the target is under 6 m, and \"6 cm per minute\" is 0.001 m/s (1 mm/s), applied to the RTN relative velocity.\n- **Final state:** changed `default_final_state_roe` to all zeros, because \"dock with the target\" needs the target as the end state. The initial state is the default, unchanged.\n- **Conditional split:** the requirement is a disjunction (outside 6 m OR slow), so I split it in time as the skill's rule r4 describes. Nodes 0–55 keep the chaser outside 6.01 m (non-convex). From node 56 onward a convex 1 mm/s cap applies at every node, including outside 6 m. That is stricter than the request, so the requested meaning holds.\n- **Entry node 55:** a baseline run without the constraint showed the chaser crossing 6 m only around node 67, too late for a 1 mm/s approach. I took the distance from 6 m to the target divided by 1 mm/s per node interval (about 16 intervals) and added a few spare, which gave entry 55. I did not sweep further.\n- **Cap units:** the first solve with the cap written as `||v|| ≤ 0.001` failed in CLARABEL and both fallbacks (`unbounded` at iteration 0). I rewrote it as the exact equivalent `1000·||v|| ≤ 1` in the scenario code, and it solved. I did not change the shared runtime.\n- **Tolerance:** 1e-6 m/s on the speed check, chosen before seeing results.\n\n**Caveats**\n- The speed check is applied at the nodes only. The coast between nodes is shown on the speed plot but is not a counted check, so a between-node speed excursion would not fail the run.\n- The failed `entry55` run and the `probe-nozone` baseline are kept in `runs/` as the record.\n- Nothing is committed. Git was blocked for this run, so the new `OCP Gen Results/` folder and the scenario files are untracked.",
+   "used_diagnose": false,
+   "scenario": "dock_speed_6m",
+   "n_runs": 3,
+   "run_history": [
+    {
+     "run": "dock_speed_6m__params-e9f810efa1/probe-nozone",
+     "status": "FAIL",
+     "solve": "optimal"
+    },
+    {
+     "run": "dock_speed_6m__params-2487688497/entry55",
+     "status": "FAIL",
+     "solve": "unbounded"
+    },
+    {
+     "run": "dock_speed_6m__params-2487688497/entry55-mmps",
+     "status": "PASS",
+     "solve": "optimal"
+    }
+   ],
+   "final_run": "dock_speed_6m__params-2487688497/entry55-mmps",
+   "status": "PASS",
+   "solve": "optimal",
+   "iterations": 2,
+   "checks": [
+    {
+     "name": "speed_within_6m",
+     "passed": true,
+     "value": 0.0010000000982658545,
+     "limit": 0.001,
+     "tol": 1e-06,
+     "units": "m/s",
+     "worst_index": 71
+    },
+    {
+     "name": "outside_6m_until_entry_between_nodes",
+     "passed": true,
+     "value": -0.7299957275390625,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 54
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -0.007438182830810547,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 5.009999984786629,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "Dock with the target. Whenever the chaser is within 6 m of the target, its relative speed must stay under 6 cm per minute.",
+    "enabled": true,
+    "exclusion_radius_m": 6.0,
+    "keepout_margin_m": 0.01,
+    "speed_limit_mps": 0.001,
+    "entry_idx": 55,
+    "constraint_label": "dock_speed_6m"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G09/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/dock_speed_6m/runs/dock_speed_6m__params-2487688497/entry55-mmps/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# dock_speed_6m\n\n**Requirement:** Dock with the target. Whenever the chaser is within 6 m of the target, its relative speed must stay under 6 cm per minute.\n\n**Math (RTN, target at origin, r = position, v = relative velocity):**\n- Docking: final state is the target, `default_final_state_roe = [0, 0, 0, 0, 0, 0]`.\n- For all nodes t: `||r_t|| < 6 m  =>  ||v_t|| < 0.001 m/s` (6 cm/min = 1 mm/s). Validated at the nodes with tolerance 1e-6 m/s.\n- Split in time (disjunction): for nodes `0..entry_idx`, `||r_t|| >= 6.01 m` (non-convex keep-out); for nodes `entry_idx+1..n-1`, `||v_t|| <= 1 mm/s` (convex cap, applied at every node, stricter than the request).\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G13",
+   "prompt": "Create a new scenario where the chaser must dock with the target, with at least 31 minutes between any two burns.",
+   "duration_min": 1.8,
+   "turns": 19,
+   "input_tokens": 531030,
+   "output_tokens": 18542,
+   "summary": "The docking scenario with at least 31 minutes between burns is written, run, and marked final. It solves to `optimal` and passes all checks.\n\n**Final run:** `OCP Gen Results/rpod-constraint-integration/scenarios/dock_burn_gap_31min/runs/dock_burn_gap_31min__default_final_state_roe-0.0-0.0-0.0-0.0-0.0-0.0__min_burn_gap_min-31/1/`\n**Dashboard:** `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/dock_burn_gap_31min-runs-dock_burn_gap_31min__default_final_state_ro-9c87be28ef/dashboard.html`\n\n**Checks (all PASS):**\n- `burn_off_slot`: worst 1.6e-13 m/s off the slot grid (limit 0, tol 1e-5 m/s).\n- `burn_spacing`: 5 burns above 0.1 mm/s, minimum gap 37.19 min (limit 31 min, tol 1 ms).\n- `dock_at_end`: 3.5e-10 m from the target at the last node (tol 1 cm).\n- `scenario_keep_out`: worst 11.89 m against the 5 m scenario-wide keep-out (PASS).\n- `docks_at_end_not_early`: 0 nodes where the chaser waits at the target early (PASS).\n\n**Choices I made (no one was available to ask):**\n- **Reading of the request:** the chaser starts at the default `[0, -100, 0, 0, 0, 0]` and must end docked, so I set the terminal state to `[0, 0, 0, 0, 0, 0]`. The default pass-by end state would not dock.\n- **Spacing as a slot grid:** a pairwise \"no two burns closer than 31 min\" rule is non-convex. I made it convex by allowing burns only on nodes 1, 7, 13, …, 73, and forcing `a = 0` elsewhere. The grid is anchored at n_time-2 (node 73) so the final pre-dock burn is available. This restricts the solution set, so a pass still satisfies the requirement.\n- **Stride of 6 nodes, not 5:** dt is about 371.9 s, so 5 steps is 1859.6 s, just under 31 min. The stride is therefore `ceil(1860 / dt) = 6`, a gap of 2231 s (37.2 min).\n- **Tolerances:** 1e-5 m/s on off-grid burns, a burn counted above 1e-4 m/s, 1 ms on the gap, and 1 cm on docking. I chose these once, before seeing results.\n- **Parameter:** `min_burn_gap_min` (31) is in `case_params.json`. The initial state is the default and was not changed.\n\n**Note on the spacing check:** the figure shows sub-threshold burns of about 0.01–0.03 mm/s on slot nodes 13 and 49. They are below the 0.1 mm/s counting threshold, so `burn_spacing` ignores them. The grid still guarantees the 31 min spacing for them, because every nonzero burn must sit on a slot.\n\nNo git operations were run; the scenario files are uncommitted in the worktree.",
+   "used_diagnose": false,
+   "scenario": "dock_burn_gap_31min",
+   "n_runs": 1,
+   "run_history": [
+    {
+     "run": "dock_burn_gap_31min__default_final_state_roe-0.0-0.0-0.0-0.0-0.0-0.0__min_burn_gap_min-31/1",
+     "status": "PASS",
+     "solve": "optimal"
+    }
+   ],
+   "final_run": "dock_burn_gap_31min__default_final_state_roe-0.0-0.0-0.0-0.0-0.0-0.0__min_burn_gap_min-31/1",
+   "status": "PASS",
+   "solve": "optimal",
+   "iterations": 13,
+   "checks": [
+    {
+     "name": "burn_off_slot",
+     "passed": true,
+     "value": 1.6039452232371766e-13,
+     "limit": 0.0,
+     "tol": 1e-05,
+     "units": "m/s",
+     "worst_index": 20
+    },
+    {
+     "name": "burn_spacing",
+     "passed": true,
+     "value": 37.192837320646625,
+     "limit": 31.0,
+     "tol": 1.6666666666666667e-05,
+     "units": "min",
+     "worst_index": 1
+    },
+    {
+     "name": "dock_at_end",
+     "passed": true,
+     "value": 3.5019077951964683e-10,
+     "limit": 0.0,
+     "tol": 0.01,
+     "units": "m",
+     "worst_index": 74
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -6.883001327514648,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 11.894928560219237,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 58
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "constraint_label": "dock_burn_gap_31min",
+    "requirement": "The chaser must dock with the target, with at least 31 minutes between any two burns.",
+    "min_burn_gap_min": 31.0
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G13/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/dock_burn_gap_31min/runs/dock_burn_gap_31min__default_final_state_roe-0.0-0.0-0.0-0.0-0.0-0.0__min_burn_gap_min-31/1/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# dock_burn_gap_31min\n\n**Requirement:** The chaser must dock with the target, with at least 31 minutes between any two burns.\n\n## Setup\n- Initial state (ROE, m): `[0, -100, 0, 0, 0, 0]` (default, about 100 m behind the target).\n- Terminal state (ROE, m): `[0, 0, 0, 0, 0, 0]`, the target itself (docking).\n- Horizon: 75 nodes over 5 target orbits, dt about 371.9 s (orbit period about 5505 s).\n\n## Constraint: burn spacing (convex)\nLet `dt` be the node spacing, `g = 31 min = 1860 s`, and `stride = ceil(g / dt)` (6 steps, 2231 s).\nBurns are allowed only on the slot grid anchored at the last pre-dock node:\n\n`S = { n_time - 2 - k * stride : k >= 0 } ∩ [0, n_time)`  (nodes 1, 7, 13, ..., 73)\n\nFor every node `t ∉ S`: `a[t] = 0`.\n\nAny two allowed slots are at least `stride * dt >= 1860 s` apart, so every pair of burns is at\nleast 31 minutes apart. The constraint is convex (equality constraints on the action).\nIt restricts burns to a subset of what the requirement allows, so a passing solution satisfies\nthe requirement.\n\n## Validation\n- `burn_off_slot`: `max |a[t]| <= 1e-5 m/s` over off-grid nodes.\n- `burn_spacing`: minimum gap between nodes with `|a| > 1e-4 m/s` is `>= 31 min - 1 ms`.\n- `dock_at_end`: `|r(last node)| <= 1 cm`.\n\n## Parameters\n- `min_burn_gap_min` (31.0): minimum burn spacing in minutes.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G19",
+   "prompt": "Plan a docking in which the chaser never backs away after coming inside 35 m of the target: the range decreases from each node to the next.",
+   "duration_min": 2.6,
+   "turns": 16,
+   "input_tokens": 690533,
+   "output_tokens": 23768,
+   "summary": "The docking scenario passes validation and is marked as the final run. The range falls monotonically from 100 m, enters 35 m at node 9 (about 0.55 orbit), and docks near 5 orbits.\n\n**Result**\n- Scenario: `OCP Gen Results/rpod-constraint-integration/scenarios/docking_monotone_range_35m/`\n- Final run: `runs/docking_monotone_range_35m__params-7b043f1301/v1-monotone-vbar/`\n- Dashboard: `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/docking_monotone_range_35m-runs-docking_monotone_range_35m__params-7-0259016211/dashboard.html`\n- Checks, as printed by the runner:\n  - `range_no_backaway_within_35m`: PASS, worst −3.7e-8 m (limit 0, tol 1e-3 m).\n  - `sufficient_condition_norm_le_minus_T`: PASS, worst −3.6e-8 m.\n  - `entry_inside_35m_reached`: informational, entry at node 9.\n  - `scenario_keep_out`: PASS, closest approach 5.62 m (limit 5 m).\n  - `docks_at_end_not_early`: PASS, 0 early-docked nodes.\n- Solver status was `max_w`. The skill treats that as a warning, and the checks above decide.\n\n**Decisions I made without asking**\n- **Final state:** I changed `default_final_state_roe` to the target, `[0,0,0,0,0,0]`, because the request is a docking. The default pass-by is not what was asked.\n- **Convex form:** range is not convex in the state, so I enforce a sufficient condition: `||r[t+1]|| <= −T[t]`, one SOC constraint per node interval. Since `−T[t] <= ||r[t]||`, this implies `||r[t+1]|| <= ||r[t]||`. It is exact in the solve, and the validation checks the requirement itself.\n- **Scope (stricter than requested):** I applied the condition on every node interval, not only after entry. A convex form that switches on at the 35 m crossing would need a probe solve to choose the switch node, and I did not add that. The cost is that the far-phase approach is also forced to be monotone.\n- **Practical effect:** the condition confines the chaser to the −T side of the target, i.e. an approach along the V-bar. That is a real restriction. The solution still meets the requirement, but other feasible approaches are excluded.\n- **Tolerance:** node-to-node rise tolerance is 1e-3 m, chosen before the solve and not changed afterwards.\n\n**Not done**\n- I did not commit anything. The scenario files sit under `OCP Gen Results/`, which is untracked output. Git was also blocked in this run, so I did not check status.\n- No `--diagnose` run and no second solve, since the first run passed.",
+   "used_diagnose": false,
+   "scenario": "docking_monotone_range_35m",
+   "n_runs": 1,
+   "run_history": [
+    {
+     "run": "docking_monotone_range_35m__params-7b043f1301/v1-monotone-vbar",
+     "status": "PASS",
+     "solve": "max_w"
+    }
+   ],
+   "final_run": "docking_monotone_range_35m__params-7b043f1301/v1-monotone-vbar",
+   "status": "PASS",
+   "solve": "max_w",
+   "iterations": 29,
+   "checks": [
+    {
+     "name": "range_no_backaway_within_35m",
+     "passed": true,
+     "value": -3.7021837189386975e-08,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 73
+    },
+    {
+     "name": "entry_inside_35m_reached",
+     "passed": true,
+     "value": 2.112418695842348e-06,
+     "limit": 35.0,
+     "tol": null,
+     "units": "m",
+     "worst_index": null
+    },
+    {
+     "name": "sufficient_condition_norm_le_minus_T",
+     "passed": true,
+     "value": -3.6270843424042674e-08,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 73
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -0.6125497817993164,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 5.617823942414819,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    },
+    {
+     "name": "docks_at_end_not_early",
+     "passed": true,
+     "value": 0.0,
+     "limit": 0.0,
+     "tol": null,
+     "units": "nodes",
+     "worst_index": null
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "Plan a docking in which the chaser never backs away after coming inside 35 m of the target: the range decreases from each node to the next.",
+    "approach_range_m": 35.0,
+    "range_check_tol_m": 0.001,
+    "monotone_start_idx": 0,
+    "constraint_label": "docking_monotone_range_35m"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G19/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/docking_monotone_range_35m/runs/docking_monotone_range_35m__params-7b043f1301/v1-monotone-vbar/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# Docking: range never increases inside 35 m\n\n**Requirement.** The chaser docks with the target. Once it is within 35 m of the target it never backs away: for each node k with r_k <= 35 m, r_{k+1} <= r_k, where r = ||(R, T, N)||.\n\n**Math.**\n- Requested check: for each node k with r_k <= 35 m, r_{k+1} - r_k <= 1e-3 m (validation).\n- Convex sufficient condition enforced in the solve, for each node interval k = 0 .. n-2:\n  ||(R, T, N)_{k+1}|| <= -T_k. Since -T_k <= ||(R, T, N)_k||, this gives r_{k+1} <= r_k, so the requirement holds at every node.\n- Final state: the target, [0, 0, 0, 0, 0, 0] (docking), not the default pass-by.\n\n**Assumptions.** The condition is applied on every node interval, not only inside 35 m. This is stricter than the request outside 35 m and makes the monotone decrease hold regardless of the entry node.\n",
+   "outside_changes": []
+  },
+  {
+   "id": "G41",
+   "prompt": "After each burn the thruster needs 24 minutes to cool before it can fire again. End 10 m behind the target.",
+   "duration_min": 1.7,
+   "turns": 17,
+   "input_tokens": 458845,
+   "output_tokens": 19608,
+   "summary": "The scenario solved on the first run and passed all counted checks. The run is marked as the final run.\n\n**Result:** `burn_cooldown_24min_end_10m_behind`, run `runs/burn_cooldown_24min_end_10m_behind__params-0070b01586/1`\n- Solve: optimal (3 iterations). Validation: PASS. Runner exit code 0.\n- `burn_cooldown`: 7 burns; smallest gap 1487.7 s against a 1440 s limit (tolerance 1 s).\n- `end_position_error`: final RTN position [-0.0, -10.0, -0.0] m, error 4.5e-10 m against a 0.1 m limit.\n- `scenario_keep_out`: minimum 22.9 m against a 5 m limit.\n- `total_burn_dv` (informational): 2.70 mm/s.\n\n**Files:** `OCP Gen Results/rpod-constraint-integration/scenarios/burn_cooldown_24min_end_10m_behind/`, containing the constraint, validation, plotting, plot-config, `case_params.json` and README. Dashboard: `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/burn_cooldown_24min_end_10m_behind-runs-burn_cooldown_24min_end_10m-79e1292a71/dashboard.html`. I did not open the dashboard or the burn figure.\n\n**Decisions I made (no one was available to ask):**\n- **Mode:** create-new from the templates. The repo has no existing scenarios to clone.\n- **Cooldown as a burn grid:** node spacing is about 372 s, so 1440 s needs a 4-node stride. Burns are allowed only at nodes 73, 69, …, 1 (anchored backwards from `n_time-2`, as the skill's learned rules advise), and other nodes are forced to zero. This is stricter than the bare cooldown rule, since it removes burn timings that would also satisfy it. The grid is what made the problem convex.\n- **Cooldown check:** measured on the burns actually taken, using a burn threshold of 1e-4 m/s, not on the grid.\n- **End state:** \"10 m behind\" is `default_final_state_roe = [0, -10, 0, 0, 0, 0]`, using the same sign convention as the default initial state (-100 is behind).\n- **Tolerances:** chosen before the run and not changed: cooldown 1 s, end position 0.1 m.\n\nNothing was committed. Git was not used in this run.",
+   "used_diagnose": false,
+   "scenario": "burn_cooldown_24min_end_10m_behind",
+   "n_runs": 1,
+   "run_history": [
+    {
+     "run": "burn_cooldown_24min_end_10m_behind__params-0070b01586/1",
+     "status": "PASS",
+     "solve": "optimal"
+    }
+   ],
+   "final_run": "burn_cooldown_24min_end_10m_behind__params-0070b01586/1",
+   "status": "PASS",
+   "solve": "optimal",
+   "iterations": 3,
+   "checks": [
+    {
+     "name": "burn_cooldown",
+     "passed": true,
+     "value": 1487.7134928258638,
+     "limit": 1440.0,
+     "tol": 1.0,
+     "units": "s",
+     "worst_index": 61
+    },
+    {
+     "name": "end_position_error",
+     "passed": true,
+     "value": 4.4763810326887606e-10,
+     "limit": 0.1,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 74
+    },
+    {
+     "name": "total_burn_dv",
+     "passed": true,
+     "value": 2.7005480511759865,
+     "limit": null,
+     "tol": null,
+     "units": "mm/s",
+     "worst_index": null
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -17.943140029907227,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 58
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 22.949597501121442,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 59
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     -10.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "requirement": "After each burn the thruster needs 24 minutes to cool before it can fire again. End 10 m behind the target.",
+    "cooldown_sec": 1440,
+    "cooldown_tol_sec": 1.0,
+    "burn_threshold_mps": 0.0001,
+    "final_behind_m": 10,
+    "end_tol_m": 0.1,
+    "constraint_label": "burn_cooldown_24min_end_10m_behind"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/G41/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/burn_cooldown_24min_end_10m_behind/runs/burn_cooldown_24min_end_10m_behind__params-0070b01586/1/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# Burn cooldown (24 min) and end 10 m behind the target\n\n**Requirement:** After each burn the thruster needs 24 minutes to cool before it can fire again. End 10 m behind the target.\n\n## Constraints\n\n1. **Burn cooldown (convex, enforced).** Node spacing is dt = tvec[1] - tvec[0] (about 372 s). A 24 min\n   cooldown (1440 s) needs a stride of ceil(1440 / dt) = 4 nodes, so the chaser may burn only on the grid\n   t = 73, 69, 65, ..., 1 (anchored backwards from n_time-2). Every other node has a = 0:\n   `a[t] = 0` for t not on the grid. Consecutive grid burns are then 4 dt (about 1487 s) apart, which is at least 1440 s.\n2. **End state (terminal ROE).** The final RTN position is [R, T, N] = [0, -10, 0] m, i.e. 10 m behind the target along -T.\n   Set through `default_final_state_roe = [0, -10, 0, 0, 0, 0]`.\n\n## Checks\n\n- `burn_cooldown`: the smallest gap between consecutive burns (|a| > 1e-4 m/s) is >= 1440 s (tolerance 1 s).\n- `end_position_error`: |pos(final) - [0, -10, 0]| <= 0.1 m (tolerance 1e-3 m).\n",
+   "outside_changes": []
+  },
+  {
+   "id": "P29",
+   "prompt": "Create a new scenario where the chaser spacecraft overtakes the target while staying at least 15 m out of the orbital plane, on either side, during the middle third of the trajectory",
+   "duration_min": 2.2,
+   "turns": 24,
+   "input_tokens": 587050,
+   "output_tokens": 19169,
+   "summary": "The new scenario `overtake_plane_clearance_15m` passes validation, and its final run is marked. The solve is optimal in 7 iterations.\n\n**Final run:** `OCP Gen Results/rpod-constraint-integration/scenarios/overtake_plane_clearance_15m/runs/overtake_plane_clearance_15m__clearance_side-N__min_out_of_plane_m-15/overtake-clearance-v2-plus-n/`\n**Dashboard:** `OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/overtake_plane_clearance_15m-runs-overtake_plane_clearance_15m__clea-350c5f22b7/dashboard.html`\n\n**Checks (final run):**\n- `out_of_plane_clearance_middle_third`: ok. Worst |N| is 15 m at step 37 against a 15 m limit (tol 1e-3 m).\n- `overtake_along_track`: ok. Along-track T goes from -100 m to +100 m, with the sign change between nodes 44 and 45, inside the middle third.\n- `scenario_keep_out`: ok. Minimum range is 20.4 m against the 5 m scenario-wide limit.\n- `scenario_keep_out_between_nodes`: ok (informational).\n- `out_of_plane_clearance_between_nodes`: no value reported for the final run. The constraint is now convex, so the runtime does not check it between nodes. The figure shows |N| staying at or just above 15 m across the middle third.\n\n**Constraint math:**\n- Requested: |N(t)| ≥ 15 m for t in the middle third (nodes 25–50, inclusive), with N the RTN normal component. This is the distance from the orbital (R–T) plane.\n- Enforced: N(t) ≥ 15 m on the +N side for the same nodes. This is a convex half-space.\n\n**Choices and assumptions:**\n1. **No clone source.** The repo has no existing scenario folder, so I used create-new from the templates instead of clone-and-extend.\n2. **Start and end states unchanged.** `initial_state_roe` is the default [0, -100, 0, 0, 0, 0] and `default_final_state_roe` is the default [0, 100, 0, 0, 0, 0]. The default pass-by already makes the chaser overtake the target along-track, so I kept it.\n3. **Side restriction (deliberate).** The first attempt used the literal two-sided non-convex form, |N| ≥ 15 m as `15 - sqrt(N²)`. It stalled at `max_w` with worst clearance 3.04 m (validation FAIL). The cause is that the gradient vanishes at N = 0, where the solve starts. I switched to the one-sided convex form, keeping the chaser on +N. Any trajectory it allows satisfies the requested \"either side\" rule, so the request is met, but it is stricter. The validation still checks the exact two-sided |N| ≥ 15 m. The side is an explicit parameter, `clearance_side = \"+N\"`. The failed run is kept in history as `overtake-clearance-v1`.\n4. **Overtake reading.** \"Overtakes\" is taken as T crossing from behind to ahead of the target. The \"middle third\" applies to the clearance requirement. The overtake check is a sign-change check, not a timing requirement.\n5. **Window.** The middle third uses the same index rule as the existing template: nodes `n_time//3` through `2*n_time//3`, inclusive.\n\n**Files:** all new, under `OCP Gen Results/rpod-constraint-integration/scenarios/overtake_plane_clearance_15m/`: the SCP, validation, plotting and plot-config modules, `case_params.json`, and `README.md`. No existing files were modified.\n\nI did not run `--diagnose`, because the final version passed on its first solve. Git was not used at any point.",
+   "used_diagnose": false,
+   "scenario": "overtake_plane_clearance_15m",
+   "n_runs": 2,
+   "run_history": [
+    {
+     "run": "overtake_plane_clearance_15m__clearance_side-N__min_out_of_plane_m-15/overtake-clearance-v2-plus-n",
+     "status": "PASS",
+     "solve": "optimal"
+    },
+    {
+     "run": "overtake_plane_clearance_15m__min_out_of_plane_m-15/overtake-clearance-v1",
+     "status": "FAIL",
+     "solve": "max_w"
+    }
+   ],
+   "final_run": "overtake_plane_clearance_15m__clearance_side-N__min_out_of_plane_m-15/overtake-clearance-v2-plus-n",
+   "status": "PASS",
+   "solve": "optimal",
+   "iterations": 7,
+   "checks": [
+    {
+     "name": "out_of_plane_clearance_middle_third",
+     "passed": true,
+     "value": 14.99999969122314,
+     "limit": 15.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 37
+    },
+    {
+     "name": "overtake_along_track",
+     "passed": true,
+     "value": 3.1555243379124516,
+     "limit": 0.0,
+     "tol": 0.0,
+     "units": "m",
+     "worst_index": 44
+    },
+    {
+     "name": "scenario_keep_out_between_nodes",
+     "passed": true,
+     "value": -15.313846588134766,
+     "limit": 0.0,
+     "tol": 0.001,
+     "units": "",
+     "worst_index": 44
+    },
+    {
+     "name": "scenario_keep_out",
+     "passed": true,
+     "value": 20.420110062791515,
+     "limit": 5.0,
+     "tol": 0.001,
+     "units": "m",
+     "worst_index": 45
+    }
+   ],
+   "params": {
+    "initial_state_roe": [
+     0.0,
+     -100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "default_final_state_roe": [
+     0.0,
+     100.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "constraint_label": "overtake_plane_clearance_15m",
+    "requirement": "The chaser overtakes the target (passes from 100 m behind to 100 m ahead along-track) while staying at least 15 m out of the orbital plane, on either side, during the middle third of the trajectory.",
+    "min_out_of_plane_m": 15.0,
+    "clearance_side": "+N"
+   },
+   "errors": [],
+   "figs_dir": "test-results/rpod-batch/si-claude-haiku-5-5-full_skill-train_split_v1-s0-12-cand-1/P29/agent_outputs/OCP Gen Results/rpod-constraint-integration/scenarios/overtake_plane_clearance_15m/runs/overtake_plane_clearance_15m__clearance_side-N__min_out_of_plane_m-15/overtake-clearance-v2-plus-n/figs",
+   "agent_figs": [],
+   "dashboard_figs": [],
+   "readme": "# overtake_plane_clearance_15m\n\n## Requirement\n\nThe chaser overtakes the target while staying at least 15 m out of the orbital plane, on either\nside, during the middle third of the trajectory.\n\n## Setup\n\n- Start: `[0, -100, 0, 0, 0, 0]` ROE (100 m behind the target along-track). End: `[0, 100, 0, 0, 0, 0]` (100 m ahead), so the chaser must pass the target along-track.\n- Orbital plane = R-T plane (N = 0). Distance from the plane = |N|.\n- Middle third = nodes `n_time//3` .. `2*n_time//3` (inclusive).\n\n## Constraints\n\n1. **Out-of-plane clearance, middle third.** Requested form, either side: `|N(t)| >= 15 m` for every\n   node t in the middle third. Enforced form: the chaser stays on the **+N side**,\n   `N(t) >= 15 m` (convex half-space, `clearance_side = \"+N\"`). This is stricter than the request:\n   any trajectory it allows satisfies \"either side\". A two-sided non-convex form was tried first\n   (run `overtake-clearance-v1`) and stalled at N ≈ 0, where its gradient vanishes.\n2. **Overtake (check only).** Along-track `T` goes from negative at node 0 to positive at the final\n   node, with a sign change between nodes.\n\nValidation checks the exact requested rule, `|N| >= 15 m` at the middle-third nodes, with tolerance 1e-3 m.\n\nParameters (in `case_params.json`): `min_out_of_plane_m` = 15.0, `clearance_side` = `\"+N\"`.\n",
+   "outside_changes": []
+  }
+ ]
+}

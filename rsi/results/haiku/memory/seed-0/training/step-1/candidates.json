@@ -1,0 +1,7 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "Agent declares a requirement spanning many steps (a share of total delta-v before/after a point) inexpressible because the constraint API is per-step, and leaves it as a validation-only check, so the solver never enforces it",
+    "rule": "A requirement that couples many steps (a delta-v share or budget over a window, a total, a per-orbit sum) is still a solver constraint; never leave it validation-only. Attach it to one trigger node (e.g. `{\"type\": \"indices\", \"indices\": [k]}`) and write the sums over the node sets inside the lambda, as in a per-orbit `sum(cp.norm(self.a[j]) for j in idx) <= cap`. Clear the ratio: 'late <= f*total' becomes `(1-f)*late <= f*early`; 'early >= f*total' becomes `(1-f)*early >= f*late`. If a side is concave and CVXPY rejects it (DCP), replace each norm on that side by the linear lower bound `g_j @ a[j]`, where `g_j` is the unit burn direction of the previous or min-fuel solution at node j. This is a sufficient condition, so meeting it guarantees the requested rule at the requested value. Re-run, and report a failed check only after this constraint is in the solve. Check the result with the same sums in validation."
+  }
+]

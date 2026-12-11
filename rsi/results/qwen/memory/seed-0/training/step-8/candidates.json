@@ -1,0 +1,7 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A range-gated non-convex 'if inside radius then limit' constraint is written as a discontinuous jnp.where (constant outside the gate) or as a min whose branches have mismatched scales, so the linearization gives no useful gradient for nodes near or outside the gate and the solver stops unbounded with node violations inside the gate",
+    "rule": "For a conditional constraint 'whenever <gate quantity> is inside its threshold, <metric> must stay within its limit', do not use jnp.where with a constant outside the gate (zero gradient, jump at the edge). Write one continuous row_func h = min((metric - limit)/s_m, (gate_threshold - gate_quantity)/s_g) <= 0, which is exactly 'gate off OR metric within limit'. Choose s_m and s_g as the typical magnitudes of the two quantities along the approach (not the limit itself when it is orders smaller than the gate), so neither branch dominates the min's subgradient. Evaluate the same form at nodes and in the validator. If the solve still ends stopped_unbounded with the gated check failing, do not retune scales repeatedly: follow the stop-and-report step."
+  }
+]

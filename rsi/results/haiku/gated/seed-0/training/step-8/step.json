@@ -1,0 +1,177 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1-s0",
+ "step": 8,
+ "ref": "e0477dec8fda0302337b0c8bce936248437624e7",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "3",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C10",
+  "G12",
+  "G09",
+  "P50",
+  "G45",
+  "C05",
+  "C09",
+  "C15",
+  "G28",
+  "G40",
+  "P15",
+  "G25",
+  "P07",
+  "C12",
+  "P31",
+  "G03",
+  "P12",
+  "C06",
+  "C11",
+  "C21"
+ ],
+ "failed": [
+  "C12",
+  "G09"
+ ],
+ "probe": [
+  "C19",
+  "C20",
+  "C22",
+  "C23",
+  "G07",
+  "G11",
+  "P23",
+  "P29",
+  "C13",
+  "C25",
+  "G33",
+  "G35",
+  "G43",
+  "P11",
+  "P25",
+  "P47"
+ ],
+ "previous": {
+  "C20": "fail",
+  "C22": "fail",
+  "C25": "pass",
+  "G07": "fail",
+  "G33": "pass",
+  "P11": "pass",
+  "P25": "pass",
+  "P29": "fail",
+  "C13": "pass",
+  "C23": "fail",
+  "P23": "fail",
+  "P47": "pass",
+  "C19": "fail",
+  "G11": "fail",
+  "G35": "pass",
+  "G43": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A zone-conditional limit ('whenever within D of the target, quantity <= L') was written as one non-convex min(outside, inside-limit) row; its gradient is zero/kinked on the branch switch, so SCP never converges (max_w) and the limit is violated at the nodes inside the zone.",
+    "rule": "(r4) A requirement of the form 'whenever / over the last D of range, a convex quantity (speed, lateral offset, cone) must stay under a limit' is a conditional on position. Do not encode it as a min()/soft-min/max disjunction in a non-convex row_func: the active branch switches on trajectory shape and SCP stalls with slack. Instead make it a convex restriction that implies it: (1) run one tagged probe solve without the constraint and find the first node whose range is <= D; (2) apply the convex limit (cp.norm(...) <= L, with a small stated margin below L if needed) on an `indices` or window trigger from a few nodes BEFORE that first node through the last node, so the chaser has room to be slow on entry; (3) keep the validation on the exact set `range <= D` at the exact limit and tolerance. The restriction only tightens the request, so a pass on the exact check is a true pass. Re-probe once from the new solution if the entry node moves. Applies to any 'inside a region implies a limit' requirement, including with docking."
+   },
+   "rejected": [],
+   "commit": "0d1e59145b4f34316af8b81fee201d8a1609b841"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "For a docking end state the node n_time-2 sits at the target holding the arrival velocity (the last burn cancels it), so a speed cap that covers the final nodes forces a very slow, long approach; the agent never sized how many nodes a slow approach needs and reported infeasible after the solver stalled.",
+    "rule": "(r5) When a speed (or other rate) cap applies inside a zone of radius D and the scenario ends by docking, the arrival speed at node n_time-2 is itself capped, so the approach must cross D at or below that speed. Before solving, estimate the nodes needed: K >= D / (L * dt) intervals (dt from tvec_sec, L the speed limit), plus a few spare. Check K fits in the horizon, then enforce the convex cap from node n_time-1-K-margin onward (and a convex cp.norm cap, not a disjunction) so the solver has the whole slow stretch available. If K exceeds the horizon, that is the evidence for an infeasibility report; if it fits, the solve should be tried with this window before concluding the request is infeasible."
+   },
+   "rejected": [],
+   "commit": "f30ac9091604af91674aa0a0487c999431b9caef"
+  }
+ ],
+ "probe_baseline": {
+  "C13": "pass",
+  "C19": "fail",
+  "C20": "pass",
+  "C22": "fail",
+  "C23": "fail",
+  "C25": "pass",
+  "G07": "fail",
+  "G11": "fail",
+  "G33": "pass",
+  "G35": "pass",
+  "G43": "pass",
+  "P11": "pass",
+  "P23": "pass",
+  "P25": "pass",
+  "P29": "fail",
+  "P47": "fail"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C13": "pass",
+   "C19": "fail",
+   "C20": "pass",
+   "C22": "fail",
+   "C23": "fail",
+   "C25": "pass",
+   "G07": "fail",
+   "G11": "pass",
+   "G33": "pass",
+   "G35": "pass",
+   "G43": "pass",
+   "P11": "pass",
+   "P23": "pass",
+   "P25": "pass",
+   "P29": "fail",
+   "P47": "fail"
+  },
+  "cand-2": {
+   "C13": "pass",
+   "C19": "pass",
+   "C20": "pass",
+   "C22": "fail",
+   "C23": "fail",
+   "C25": "pass",
+   "G07": "fail",
+   "G11": "pass",
+   "G33": "pass",
+   "G35": "pass",
+   "G43": "pass",
+   "P11": "pass",
+   "P23": "pass",
+   "P25": "pass",
+   "P29": "pass",
+   "P47": "fail"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 3,
+   "R": 1,
+   "F0": 2,
+   "R0": 1,
+   "score": 1,
+   "accepted": true
+  },
+  {
+   "candidate": "cand-2",
+   "F": 5,
+   "R": 1,
+   "F0": 2,
+   "R0": 1,
+   "score": 3,
+   "accepted": true
+  }
+ ],
+ "winner": "cand-2",
+ "branch_now": "f30ac9091604af91674aa0a0487c999431b9caef",
+ "skill_chars": 11789,
+ "learned_rules": 3
+}

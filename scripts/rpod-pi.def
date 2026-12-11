@@ -1,0 +1,29 @@
+Bootstrap: docker
+From: node:22-bookworm-slim
+
+%files
+    requirements.txt /opt/rpod/requirements.txt
+
+%post
+    set -eu
+    # Foundry maps only the build user's UID. APT cannot switch to _apt there.
+    apt-get -o APT::Sandbox::User=root update
+    apt-get -o APT::Sandbox::User=root install -y --no-install-recommends python3 python3-venv socat
+    rm -rf /var/lib/apt/lists/*
+    python3 -m venv /opt/rpod/venv
+    # Fetch just the CPU wheel from PyTorch; resolve its dependencies on PyPI.
+    /opt/rpod/venv/bin/pip install --no-cache-dir --no-deps torch==2.7.0 --index-url https://download.pytorch.org/whl/cpu
+    /opt/rpod/venv/bin/pip install --no-cache-dir -r /opt/rpod/requirements.txt
+    npm install --global --no-audit --no-fund --ignore-scripts @earendil-works/pi-coding-agent@1.5.2
+    mkdir -p /workspace /rpod-input
+
+%environment
+    export PATH=/opt/rpod/venv/bin:/usr/local/bin:/usr/bin:/bin
+    export PYTHONNOUSERSITE=1
+    export MPLBACKEND=Agg
+
+%test
+    /opt/rpod/venv/bin/python -c 'import cvxpy, jax, matplotlib, numpy, scipy, torch'
+    node --version
+    test -x /usr/local/bin/pi
+    test ! -x /usr/bin/git

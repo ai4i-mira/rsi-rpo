@@ -1,0 +1,183 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1-s0",
+ "step": 4,
+ "ref": "4748f1bedc98ebaec05d7c73c66516abf28164e1",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "3",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C05",
+  "P11",
+  "G40",
+  "G27",
+  "G13",
+  "C04",
+  "G29",
+  "C22",
+  "C02",
+  "G35",
+  "G24",
+  "G02",
+  "G32",
+  "G11",
+  "C14",
+  "P29",
+  "C20",
+  "P23",
+  "P25",
+  "C24"
+ ],
+ "failed": [
+  "C20",
+  "C22",
+  "G11",
+  "G29",
+  "G32",
+  "G35",
+  "P23",
+  "P29"
+ ],
+ "probe": [
+  "C12",
+  "G04",
+  "G14",
+  "G28",
+  "G30",
+  "G38",
+  "G41",
+  "G45",
+  "C09",
+  "C17",
+  "C25",
+  "P13",
+  "P15",
+  "P21",
+  "P32",
+  "P46"
+ ],
+ "previous": {
+  "C17": "pass",
+  "G04": "fail",
+  "G45": "fail",
+  "P13": "pass",
+  "P21": "pass",
+  "P32": "pass",
+  "P46": "pass",
+  "C12": "fail",
+  "C25": "pass",
+  "G14": "fail",
+  "G28": "fail",
+  "G38": "fail",
+  "G41": "fail",
+  "C09": "pass",
+  "G30": "fail",
+  "P15": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Whole-trajectory delta-v ratio/budget requirements are left out of the solve (validation-only) or enforced by an uncalibrated proxy, and the window boundary at the exact time fraction is assigned to the wrong side, so the solver never sees the real rule",
+    "rule": "A delta-v budget or share over a window of the trajectory (\"at most X% of the total from the P% point on\", \"at least X% before\", \"at most V total in the first half\") must be enforced in the solve, not only checked afterwards. (1) Fix the window by time fraction using tvec_sec: a node whose time equals the stated fraction exactly belongs to the \"from that point onward\" side (and is not in the \"before\" side), so \"first half\" is the nodes with time < the point, or <= it if the wording is inclusive; state the choice and use the same index set in constraint, validation and plot. (2) An absolute cap on a sum of burn norms over a window is convex: write it as one joint constraint on an `indices` trigger. (3) A share of the total (late <= f * total) is a difference of convex terms; make it convex by a conservative restriction: run a probe solve first (tag it), take its early-phase burn directions u_k = a_k/||a_k||, and require (1-f)*sum_late ||a_k|| <= f * sum_early u_k . a_k (a tangent underestimate of the early norms, so the exact ratio then holds). Re-linearize once from the new solution if the exact check still fails. Keep the validation check on the exact ratio at the requested limit and tolerance. Applies to any burn-budget-by-phase requirement; do not report it as unenforceable before trying this."
+   },
+   "rejected": [],
+   "commit": "7611caedff0d16e557d9fea50a7306ec99dc6d92"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Burn-spacing (cooldown) requirement left to validation with a loose burn threshold, or encoded as a node grid anchored on the final node so the last allowed burn finishes docking early and the chaser waits",
+    "rule": "A minimum time between burns is an on/off condition: enforce it in the solve as a fixed burn grid, never as a validation-only check. Spacing k = ceil(cooldown / dt) nodes (compute dt from tvec_sec); set the action to zero (`self.a[t] == 0`) on every node off the grid, so off-grid burns are exactly zero and no small residual burn can count as a burn in the judge's view. Anchor the grid on the last node where a burn can still complete the manoeuvre (for docking, n_time-2 or the node you verify reaches the target on time), not blindly on n_time-1, so the final burn is not several nodes before the end: otherwise the cheapest solution docks at the last grid burn and waits, and `docks_at_end_not_early` fails. If that check still fails, try shifting the grid's phase (a different anchor offset) once, stating the reason, before reporting; do not add standoff constraints the prompt did not ask for. Validate the real gaps between nodes whose |dv| exceeds a threshold far below the smallest intended burn."
+   },
+   "rejected": [],
+   "commit": "f038b93965dba6cbe94e0e52ea8a187ec59c167e"
+  }
+ ],
+ "probe_baseline": {
+  "C09": "pass",
+  "C12": "fail",
+  "C17": "pass",
+  "C25": "pass",
+  "G04": "pass",
+  "G14": "fail",
+  "G28": "pass",
+  "G30": "pass",
+  "G38": "pass",
+  "G41": "fail",
+  "G45": "fail",
+  "P13": "pass",
+  "P15": "pass",
+  "P21": "pass",
+  "P32": "pass",
+  "P46": "pass"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C09": "pass",
+   "C12": "fail",
+   "C17": "pass",
+   "C25": "pass",
+   "G04": "pass",
+   "G14": "pass",
+   "G28": "pass",
+   "G30": "pass",
+   "G38": "fail",
+   "G41": "fail",
+   "G45": "pass",
+   "P13": "pass",
+   "P15": "pass",
+   "P21": "pass",
+   "P32": "pass",
+   "P46": "pass"
+  },
+  "cand-2": {
+   "C09": "fail",
+   "C12": "fail",
+   "C17": "pass",
+   "C25": "pass",
+   "G04": "pass",
+   "G14": "pass",
+   "G28": "pass",
+   "G30": "pass",
+   "G38": "pass",
+   "G41": "pass",
+   "G45": "pass",
+   "P13": "pass",
+   "P15": "pass",
+   "P21": "pass",
+   "P32": "pass",
+   "P46": "pass"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 5,
+   "R": 0,
+   "F0": 4,
+   "R0": 0,
+   "score": 1,
+   "accepted": true
+  },
+  {
+   "candidate": "cand-2",
+   "F": 7,
+   "R": 1,
+   "F0": 4,
+   "R0": 0,
+   "score": 2,
+   "accepted": false
+  }
+ ],
+ "winner": "cand-1",
+ "branch_now": "7611caedff0d16e557d9fea50a7306ec99dc6d92",
+ "skill_chars": 9870,
+ "learned_rules": 1
+}

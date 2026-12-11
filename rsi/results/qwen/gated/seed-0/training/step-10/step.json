@@ -1,0 +1,152 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v1-20261118-s0",
+ "step": 10,
+ "ref": "27466f0af2a50f8f7c93a4943f2f62e28a5b422f",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "G19",
+  "P11",
+  "C08",
+  "P21",
+  "P18",
+  "C11",
+  "C01",
+  "C12",
+  "G25",
+  "G09",
+  "C09",
+  "P16",
+  "C25",
+  "P46",
+  "P23",
+  "G13",
+  "C07",
+  "G05",
+  "C02",
+  "C04"
+ ],
+ "failed": [
+  "C09",
+  "G09"
+ ],
+ "probe": [
+  "C10",
+  "C22",
+  "G07",
+  "C06",
+  "C18",
+  "C19",
+  "G01",
+  "G08",
+  "G21",
+  "G38",
+  "P07"
+ ],
+ "previous": {
+  "C06": "pass",
+  "C10": "fail",
+  "C18": "pass",
+  "C19": "pass",
+  "C22": "fail",
+  "G01": "pass",
+  "G07": "fail",
+  "G08": "pass",
+  "G21": "pass",
+  "G38": "pass",
+  "P07": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A requirement that couples consecutive samples (range only decreases) was declared inexpressible and left unenforced, then validated only from a self-chosen first sample, so increases near the trigger band went unnoticed",
+    "rule": "A monotonic requirement such as 'range only decreases' or 'never backs away' is a per-step condition on a rate, so it IS enforceable: the range rate is r.v/||r|| and 'decreasing' means r.v <= 0, with r and v taken from psi_row @ z_row[:nx] (position [:3], velocity [3:6]). Write it as a non-convex row_func (r.v, optionally plus a small stated margin) on the steps from the trigger onward; the runtime also enforces it along the coasts. Never leave such a requirement unenforced and rely on other constraints to imply it. If the trigger is a range ('after acquiring at about X m'), apply the row from the last node still outside the trigger band (start it one node before the first node inside X), not from the first sample you find inside X. Validate on all nodes and all coast samples from that same start with a noise-level tolerance chosen up front, and report the largest increase."
+   },
+   "rejected": [],
+   "commit": "e320d2e98afdb0f238001ea8b93b41fb43c65ddd"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Time/steps spent on scratch analysis and exploration before any run left no run marked final, so nothing could be judged",
+    "rule": "Get a first end-to-end result early: write the simplest faithful scenario (constraints, validation, plots, params) and launch run_scenario.py with --final before any scratch calculations or refinements, then iterate with --final on every later run. Convert units of the request once, up front, in case_params.json (for example cm/min or g of propellant to SI) and state the conversion. If a range-triggered limit seems to conflict with docking, do not investigate by hand: run --diagnose once and report. Applies to every request."
+   },
+   "rejected": [],
+   "commit": "e916f753418d6b6f9747329a7ce3c8a0e2341490"
+  }
+ ],
+ "probe_baseline": {
+  "C06": "pass",
+  "C10": "fail",
+  "C18": "pass",
+  "C19": "pass",
+  "C22": "pass",
+  "G01": "pass",
+  "G07": "pass",
+  "G08": "pass",
+  "G21": "pass",
+  "G38": "pass",
+  "P07": "pass"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C06": "pass",
+   "C10": "pass",
+   "C18": "pending",
+   "C19": "fail",
+   "C22": "pass",
+   "G01": "pass",
+   "G07": "pass",
+   "G08": "fail",
+   "G21": "fail",
+   "G38": "pass",
+   "P07": "pass"
+  },
+  "cand-2": {
+   "C06": "pass",
+   "C10": "pass",
+   "C18": "pass",
+   "C19": "fail",
+   "C22": "pass",
+   "G01": "pass",
+   "G07": "fail",
+   "G08": "pass",
+   "G21": "pass",
+   "G38": "pass",
+   "P07": "pass"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 3,
+   "R": 3,
+   "F0": 2,
+   "R0": 0,
+   "score": -2,
+   "accepted": false
+  },
+  {
+   "candidate": "cand-2",
+   "F": 2,
+   "R": 1,
+   "F0": 2,
+   "R0": 0,
+   "score": -1,
+   "accepted": false
+  }
+ ],
+ "winner": null,
+ "branch_now": "27466f0af2a50f8f7c93a4943f2f62e28a5b422f",
+ "skill_chars": 11977,
+ "learned_rules": 4
+}

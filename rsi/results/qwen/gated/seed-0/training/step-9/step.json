@@ -1,0 +1,178 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v1-20261118-s0",
+ "step": 9,
+ "ref": "8b946c3c161159d6f726ddce70739d294579c9cc",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "G38",
+  "C10",
+  "G30",
+  "C22",
+  "G21",
+  "P32",
+  "C05",
+  "G08",
+  "C18",
+  "G32",
+  "C20",
+  "P07",
+  "C06",
+  "G01",
+  "C19",
+  "G14",
+  "G35",
+  "G07",
+  "G33",
+  "C23"
+ ],
+ "failed": [
+  "C10",
+  "C22",
+  "G07"
+ ],
+ "probe": [
+  "C03",
+  "G11",
+  "G28",
+  "G29",
+  "G41",
+  "P29",
+  "P31",
+  "P47",
+  "C12",
+  "C24",
+  "G43",
+  "P11",
+  "P12",
+  "P14",
+  "P16",
+  "P24"
+ ],
+ "previous": {
+  "C24": "pass",
+  "G29": "fail",
+  "P11": "pass",
+  "P16": "pass",
+  "P29": "fail",
+  "C03": "fail",
+  "P14": "pass",
+  "P24": "pass",
+  "P47": "fail",
+  "G11": "fail",
+  "G41": "fail",
+  "G43": "pass",
+  "C12": "pass",
+  "G28": "fail",
+  "P12": "pass",
+  "P31": "fail"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "agent replaced a prompt-supplied definition of a term with its own conventional meaning (or a conjunction of both), so the enforced forbidden set was narrower than the requested one",
+    "rule": "When the request defines a term (for example 'a braking burn, one whose thrust has a component directed away from the target'), use that definition literally as the forbidden/required set, in the constraint, the validator and the plots. Do not substitute the textbook meaning of the word, and do not AND it with it. If the stated definition and the usual meaning differ, follow the stated one and note the difference in the report. Write the quantity the definition names (here the sign of a dot product) and nothing extra. Applies whenever the prompt gives an explicit gloss, definition or 'i.e.' for a condition."
+   },
+   "rejected": [],
+   "commit": "e34e7cbd3c1d28ffc30f2aabd3005ba71428996c"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "a constraint triggered by position (range or position threshold: 'inside X m', 'from X m in') was implemented as a pinned time step or a soft non-convex row, so the chaser could be inside the trigger region outside the enforced steps",
+    "rule": "When a constraint is triggered by where the chaser is (range, along-track distance) rather than when, do not convert the trigger into a fixed step or time fraction. The requirement holds at every node and coast sample where the trigger quantity is satisfied. (1) Validate exactly that: select samples by the trigger quantity over ALL nodes and ALL coast samples (not a window you chose), and check the constrained metric on them. (2) Make the enforcement cover every way the chaser can be in the trigger region: either enforce the region constraint at all steps with a gated row, or split the horizon into an approach part that is held outside the trigger region (a keep-out at the trigger radius, with a small stated margin) and a later part, from the entry step on, where the convex constraint holds; then confirm in the validator that no node or coast sample before the entry step lies inside the trigger region. (3) Check the starting state: if it is on the wrong side of the constrained region (for example behind the target when the region is ahead), the path must reach the entry step outside the trigger region and then enter through the allowed region; report if the solver cannot do that instead of reporting a pass."
+   },
+   "rejected": [],
+   "commit": "27466f0af2a50f8f7c93a4943f2f62e28a5b422f"
+  }
+ ],
+ "probe_baseline": {
+  "C03": "fail",
+  "C12": "fail",
+  "C24": "pass",
+  "G11": "fail",
+  "G28": "pass",
+  "G29": "pass",
+  "G41": "pass",
+  "G43": "pass",
+  "P11": "pass",
+  "P12": "pass",
+  "P14": "pass",
+  "P16": "pass",
+  "P24": "pass",
+  "P29": "pass",
+  "P31": "fail",
+  "P47": "fail"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C03": "fail",
+   "C12": "fail",
+   "C24": "pass",
+   "G11": "pass",
+   "G28": "pass",
+   "G29": "pass",
+   "G41": "pass",
+   "G43": "fail",
+   "P11": "pass",
+   "P12": "pass",
+   "P14": "pass",
+   "P16": "pass",
+   "P24": "pass",
+   "P29": "pass",
+   "P31": "pass",
+   "P47": "fail"
+  },
+  "cand-2": {
+   "C03": "fail",
+   "C12": "pass",
+   "C24": "pass",
+   "G11": "pass",
+   "G28": "pass",
+   "G29": "pass",
+   "G41": "pass",
+   "G43": "pass",
+   "P11": "pass",
+   "P12": "pass",
+   "P14": "pass",
+   "P16": "pass",
+   "P24": "pass",
+   "P29": "pass",
+   "P31": "pass",
+   "P47": "fail"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 6,
+   "R": 2,
+   "F0": 4,
+   "R0": 1,
+   "score": 1,
+   "accepted": false
+  },
+  {
+   "candidate": "cand-2",
+   "F": 6,
+   "R": 0,
+   "F0": 4,
+   "R0": 1,
+   "score": 3,
+   "accepted": true
+  }
+ ],
+ "winner": "cand-2",
+ "branch_now": "27466f0af2a50f8f7c93a4943f2f62e28a5b422f",
+ "skill_chars": 11977,
+ "learned_rules": 4
+}

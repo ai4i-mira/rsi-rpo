@@ -1,0 +1,12 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "The agent defines an event ('maneuver') by its own size threshold and deadband, so small residual burns left by the solver count as non-events in its validator but as violations for an independent judge",
+    "rule": "When a requested constraint is about events that couple different steps (spacing between burns, number of burns, no burn during a period), do not define an event by a size threshold or deadband above numerical noise: every nonzero burn is a burn. Prefer exact convex enforcement by structure: pick the set of nodes on which burns are allowed so that any two allowed nodes are at least the required separation apart (or are outside the forbidden period), and force the action to zero at all other nodes with a convex equality. Report the node set and the reason. In the validator count a burn at a noise-floor threshold (about 1e-6 m/s or lower), not at a physical or 'meaningful' size. Applies to spacing, count, dwell and quiet-period requests."
+  },
+  {
+    "op": "ADD",
+    "mechanism": "Soft enforcement of a sign-type non-convex constraint (limit 0) has no relative margin to tighten, and the validator tolerance was set as large as the quantity's own scale, so a real violation was either unmargined or hidden",
+    "rule": "For a non-convex constraint whose limit is zero or a sign condition (for example a thrust component must be <= 0 inside a zone), add an absolute tightening margin in the solver (require <= -margin) and set the validator tolerance at least 10x smaller than the typical magnitude of that quantity in the solution (burns here are mm/s-scale, so a 1 mm/s tolerance proves nothing). Keep the check at the requested limit. Decide margin and tolerance before the run. Do not exempt nodes with a radius or window wider than what the request says is exempt, and state any exemption radius."
+  }
+]

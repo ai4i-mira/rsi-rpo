@@ -1,0 +1,163 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1-s0",
+ "step": 9,
+ "ref": "f30ac9091604af91674aa0a0487c999431b9caef",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "G38",
+  "C10",
+  "G30",
+  "C22",
+  "G21",
+  "P32",
+  "C05",
+  "G08",
+  "C18",
+  "G32",
+  "C20",
+  "P07",
+  "C06",
+  "G01",
+  "C19",
+  "G14",
+  "G35",
+  "G07",
+  "G33",
+  "C23"
+ ],
+ "failed": [
+  "C19",
+  "C22",
+  "G07"
+ ],
+ "probe": [
+  "C12",
+  "G09",
+  "G11",
+  "P23",
+  "P29",
+  "C07",
+  "G10",
+  "G19",
+  "G25",
+  "G40",
+  "P09",
+  "P11",
+  "P18"
+ ],
+ "previous": {
+  "C07": "pass",
+  "P09": "pass",
+  "P11": "pass",
+  "P29": "fail",
+  "G10": "pass",
+  "P23": "fail",
+  "G11": "fail",
+  "G19": "pass",
+  "P18": "pass",
+  "C12": "fail",
+  "G09": "fail",
+  "G25": "pass",
+  "G40": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "A 'within range D, stay inside a cone' requirement written as one always-active min() row function has a kink and a degenerate apex at the pinned terminal state, so the non-convex solve diverges instead of being posed as a time-split convex problem",
+    "rule": "(r4) A conditional zone requirement of the form 'while within range D of the target, stay inside a cone/region about the target' is a disjunction (outside D OR inside the region). Do not write it as a single always-active non-convex row such as min(a, b): the kink and the origin-centred apex make the SCP solve diverge. Instead split it in time into a conservative, stronger restriction: (1) run one tagged probe solve without the zone to see roughly when the range first drops to D; (2) pick an entry node k with margin, keep the chaser outside D on nodes 0..k with a smooth non-convex keep-out (radius slightly above D), and from node k+1 onward enforce the region as a convex SOC constraint, e.g. cp.norm([R, N]) <= tan(half) * (+/-T). Because this is stricter than the request, the requested meaning is kept. Keep the validation on the exact disjunction at the requested limit and tolerance, over all nodes. Applies to any 'whenever within X' conditional geometry requirement; try it before reporting non-convergence."
+   },
+   "rejected": [],
+   "commit": "3a619eeba2fb1bf2d1a66f98f4a3cda8c9d9ef34"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Cone window was shortened to avoid the solver degeneracy at an apex pinned to the zero terminal state, so the final nodes were never held to the requested cone and the self-check passed on a narrower window than the request",
+    "rule": "(r5) A requested window (for example a docking cone 'until contact' or 'over the last orbit') must cover every node the request names, including the final nodes; never end it early because the apex coincides with a pinned terminal state, and never validate on the shortened window. If the apex is degenerate for the solver, keep the full window and make the terminal point strictly interior by a tiny stated margin, e.g. cp.norm([R, N]) <= tan(half) * (-T) + eps with eps of about the validation tolerance or less (use the same eps in the check's limit and report it), rather than dropping nodes. Also do not add self-invented standoff or entry constraints unless the request states them; the validator must cover the same nodes the request covers, and the final report must list any node excluded. Check every node from the window start through the last node before declaring PASS."
+   },
+   "rejected": [],
+   "commit": "e622a030880194e319fcedd17b3cabb282dbfdd2"
+  }
+ ],
+ "probe_baseline": {
+  "C07": "pass",
+  "C12": "pass",
+  "G09": "pass",
+  "G10": "pass",
+  "G11": "pass",
+  "G19": "pass",
+  "G25": "fail",
+  "G40": "pass",
+  "P09": "pass",
+  "P11": "pass",
+  "P18": "pass",
+  "P23": "pass",
+  "P29": "pass"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C07": "pass",
+   "C12": "pass",
+   "G09": "pass",
+   "G10": "pass",
+   "G11": "pass",
+   "G19": "pass",
+   "G25": "pass",
+   "G40": "pass",
+   "P09": "pass",
+   "P11": "pass",
+   "P18": "pass",
+   "P23": "pass",
+   "P29": "pass"
+  },
+  "cand-2": {
+   "C07": "pass",
+   "C12": "fail",
+   "G09": "pass",
+   "G10": "pass",
+   "G11": "pass",
+   "G19": "pass",
+   "G25": "pass",
+   "G40": "pass",
+   "P09": "pass",
+   "P11": "pass",
+   "P18": "pass",
+   "P23": "pass",
+   "P29": "fail"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 5,
+   "R": 0,
+   "F0": 5,
+   "R0": 1,
+   "score": 1,
+   "accepted": true
+  },
+  {
+   "candidate": "cand-2",
+   "F": 3,
+   "R": 0,
+   "F0": 5,
+   "R0": 1,
+   "score": -1,
+   "accepted": false
+  }
+ ],
+ "winner": "cand-1",
+ "branch_now": "3a619eeba2fb1bf2d1a66f98f4a3cda8c9d9ef34",
+ "skill_chars": 12819,
+ "learned_rules": 4
+}

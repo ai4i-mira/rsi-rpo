@@ -1,0 +1,153 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v1-20261118-s0",
+ "step": 8,
+ "ref": "03cb546c80275e991824cb33167542448dd04c2a",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C10",
+  "G12",
+  "G09",
+  "P50",
+  "G45",
+  "C05",
+  "C09",
+  "C15",
+  "G28",
+  "G40",
+  "P15",
+  "G25",
+  "P07",
+  "C12",
+  "P31",
+  "G03",
+  "P12",
+  "C06",
+  "C11",
+  "C21"
+ ],
+ "failed": [
+  "C10",
+  "G28",
+  "P31"
+ ],
+ "probe": [
+  "C03",
+  "C20",
+  "G01",
+  "G11",
+  "G14",
+  "G29",
+  "G35",
+  "P47",
+  "C02",
+  "C17",
+  "C25",
+  "G02",
+  "G38",
+  "P09",
+  "P23",
+  "P24"
+ ],
+ "previous": {
+  "C02": "pass",
+  "C20": "fail",
+  "C25": "pass",
+  "G14": "fail",
+  "G29": "fail",
+  "P09": "pass",
+  "C03": "fail",
+  "C17": "pass",
+  "G01": "fail",
+  "P23": "pass",
+  "P24": "pass",
+  "P47": "fail",
+  "G02": "pass",
+  "G11": "fail",
+  "G35": "fail",
+  "G38": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "The agent defines an event ('maneuver') by its own size threshold and deadband, so small residual burns left by the solver count as non-events in its validator but as violations for an independent judge",
+    "rule": "When a requested constraint is about events that couple different steps (spacing between burns, number of burns, no burn during a period), do not define an event by a size threshold or deadband above numerical noise: every nonzero burn is a burn. Prefer exact convex enforcement by structure: pick the set of nodes on which burns are allowed so that any two allowed nodes are at least the required separation apart (or are outside the forbidden period), and force the action to zero at all other nodes with a convex equality. Report the node set and the reason. In the validator count a burn at a noise-floor threshold (about 1e-6 m/s or lower), not at a physical or 'meaningful' size. Applies to spacing, count, dwell and quiet-period requests."
+   },
+   "rejected": [],
+   "commit": "8b946c3c161159d6f726ddce70739d294579c9cc"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Soft enforcement of a sign-type non-convex constraint (limit 0) has no relative margin to tighten, and the validator tolerance was set as large as the quantity's own scale, so a real violation was either unmargined or hidden",
+    "rule": "For a non-convex constraint whose limit is zero or a sign condition (for example a thrust component must be <= 0 inside a zone), add an absolute tightening margin in the solver (require <= -margin) and set the validator tolerance at least 10x smaller than the typical magnitude of that quantity in the solution (burns here are mm/s-scale, so a 1 mm/s tolerance proves nothing). Keep the check at the requested limit. Decide margin and tolerance before the run. Do not exempt nodes with a radius or window wider than what the request says is exempt, and state any exemption radius."
+   },
+   "rejected": [
+    "copies a number from a prompt: 1 mm/s"
+   ],
+   "commit": null
+  }
+ ],
+ "probe_baseline": {
+  "C02": "pass",
+  "C03": "pending",
+  "C17": "fail",
+  "C20": "fail",
+  "C25": "pass",
+  "G01": "fail",
+  "G02": "pass",
+  "G11": "pass",
+  "G14": "fail",
+  "G29": "pass",
+  "G35": "pass",
+  "G38": "pass",
+  "P09": "pass",
+  "P23": "pass",
+  "P24": "pass",
+  "P47": "fail"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C02": "pass",
+   "C03": "pending",
+   "C17": "pass",
+   "C20": "pass",
+   "C25": "pass",
+   "G01": "pass",
+   "G02": "pass",
+   "G11": "pass",
+   "G14": "pass",
+   "G29": "pass",
+   "G35": "pass",
+   "G38": "pass",
+   "P09": "pass",
+   "P23": "pass",
+   "P24": "pass",
+   "P47": "fail"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 6,
+   "R": 0,
+   "F0": 3,
+   "R0": 1,
+   "score": 4,
+   "accepted": true
+  }
+ ],
+ "winner": "cand-1",
+ "branch_now": "8b946c3c161159d6f726ddce70739d294579c9cc",
+ "skill_chars": 10743,
+ "learned_rules": 3
+}

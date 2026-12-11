@@ -1,0 +1,182 @@
+{
+ "arm": "qwen3.8-27b-fp8-full_skill-v1-20261118-s0",
+ "step": 12,
+ "ref": "27466f0af2a50f8f7c93a4943f2f62e28a5b422f",
+ "config": {
+  "model": "qwen3.8-27b-fp8",
+  "k": 2,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "C17",
+  "G10",
+  "P15",
+  "P06",
+  "G12",
+  "G40",
+  "P14",
+  "P50",
+  "G43",
+  "P47",
+  "P37",
+  "G28",
+  "P09",
+  "G11",
+  "P44",
+  "G04",
+  "P25",
+  "G03",
+  "C13",
+  "P24"
+ ],
+ "failed": [
+  "C17",
+  "G11",
+  "G12",
+  "G40",
+  "P47",
+  "P50"
+ ],
+ "probe": [
+  "C09",
+  "C10",
+  "C21",
+  "C22",
+  "C24",
+  "G02",
+  "G09",
+  "G45",
+  "C02",
+  "C04",
+  "C16",
+  "C19",
+  "G14",
+  "P16",
+  "P18",
+  "P29"
+ ],
+ "previous": {
+  "C10": "fail",
+  "C19": "pass",
+  "C22": "fail",
+  "G14": "pass",
+  "C02": "pass",
+  "C04": "pass",
+  "C09": "fail",
+  "G09": "fail",
+  "P16": "pass",
+  "P18": "pass",
+  "C16": "pass",
+  "C21": "fail",
+  "C24": "fail",
+  "G02": "fail",
+  "G45": "fail",
+  "P29": "pass"
+ },
+ "edits": [
+  {
+   "edit": {
+    "op": "MODIFY",
+    "target": "r1",
+    "mechanism": "Agent treats a PASS summary or a successful validation run as completion and never ensures the runner's final flag is on the run it reports, so no run is judged (also after diagnosis-only or failed/unbounded solves).",
+    "rule": "A run counts only if the runner's final flag was applied to it; a run number, a --tag text such as 'final', a folder name, or a PASS summary does not. Put --final on EVERY run_scenario.py invocation, including exploratory runs, probes, re-runs after fixes and --diagnose passes (the newest --final run replaces the earlier label, so this is safe). Never run the runner without --final. If a run was made without it, immediately run `--mark-final <case>/<test>` on the run you are reporting. Before writing the report, read the runner's output or scenarios/<label>/final_run.json and confirm it names the run you report; quote that line in the report. This applies whether the run passes, fails, errors or ends 'unbounded', and when you stop after a diagnosis. Never end the work with no run marked final."
+   },
+   "rejected": [],
+   "commit": "a0c2e4bb01666c3220361c33b01df9599ab8794b"
+  },
+  {
+   "edit": {
+    "op": "ADD",
+    "mechanism": "Ambiguous spatial words ('above', 'below', 'ahead', 'behind') get mapped to the wrong RTN axis (e.g. 'above' taken as orbit-normal because another constraint mentions the orbital plane), so the constraint is satisfied for the agent's own geometry but not the requested one.",
+    "rule": "Map direction words to RTN axes by the frame definition, per word and independent of other constraints in the request: above/up/zenith = +R (away from Earth), below/down/nadir = -R, ahead/in front = +T, behind = -T, cross-track/out of the orbital plane/beside = N (either sign). Do not use N for 'above' just because the request also mentions the orbital plane. Write the axis mapping for every directional word in case_params.json `requirement` and the README, and keep the constraint, validator and plot on that same axis. When a word could plausibly mean two axes, pick the frame-definition reading, state it in the report, and parameterize the center/direction so it can be switched."
+   },
+   "rejected": [],
+   "commit": "858eaec6f43c3305c383280a229d50b4156533b3"
+  }
+ ],
+ "probe_baseline": {
+  "C02": "pass",
+  "C04": "pass",
+  "C09": "pass",
+  "C10": "pass",
+  "C16": "pass",
+  "C19": "fail",
+  "C21": "fail",
+  "C22": "fail",
+  "C24": "pass",
+  "G02": "pass",
+  "G09": "pass",
+  "G14": "pass",
+  "G45": "pass",
+  "P16": "pass",
+  "P18": "pass",
+  "P29": "pass"
+ },
+ "probe_results": {
+  "cand-1": {
+   "C02": "pass",
+   "C04": "pass",
+   "C09": "pass",
+   "C10": "pass",
+   "C16": "pass",
+   "C19": "pass",
+   "C21": "pass",
+   "C22": "pass",
+   "C24": "pass",
+   "G02": "pass",
+   "G09": "pass",
+   "G14": "pass",
+   "G45": "fail",
+   "P16": "pass",
+   "P18": "pass",
+   "P29": "pass"
+  },
+  "cand-2": {
+   "C02": "pass",
+   "C04": "pass",
+   "C09": "pass",
+   "C10": "pass",
+   "C16": "pass",
+   "C19": "pass",
+   "C21": "fail",
+   "C22": "pass",
+   "C24": "pass",
+   "G02": "pass",
+   "G09": "pass",
+   "G14": "pass",
+   "G45": "pass",
+   "P16": "pass",
+   "P18": "fail",
+   "P29": "pass"
+  }
+ },
+ "gate": [
+  {
+   "candidate": "cand-1",
+   "F": 7,
+   "R": 0,
+   "F0": 6,
+   "R0": 1,
+   "score": 2,
+   "accepted": true
+  },
+  {
+   "candidate": "cand-2",
+   "F": 7,
+   "R": 1,
+   "F0": 6,
+   "R0": 1,
+   "score": 1,
+   "accepted": true
+  }
+ ],
+ "winner": "cand-1",
+ "branch_now": "a0c2e4bb01666c3220361c33b01df9599ab8794b",
+ "skill_chars": 12137,
+ "learned_rules": 4
+}

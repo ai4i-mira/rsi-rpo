@@ -1,0 +1,365 @@
+{
+ "batch": "si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch",
+ "runs": [
+  {
+   "id": "C03",
+   "prompt": "Fly one natural-motion circumnavigation of the target at roughly 30 m, somewhere in the second half of the pass, then break out to end 100 m ahead.",
+   "duration_min": 3.2,
+   "turns": 6,
+   "input_tokens": 398641,
+   "output_tokens": 6402,
+   "summary": "Created [the `natural_circumnavigation_30m` scenario](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C03/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/natural_circumnavigation_30m/README.md) and marked its final run. I assumed a 55%\u201375% coast window for \u201csomewhere in the second half,\u201d a 26\u201334 m band for \u201croughly 30 m,\u201d and used the documented default states, which start 100 m behind and end 100 m ahead.\n\nThe final solve was `max_w` after 29 iterations, with **validation FAIL**:\n\n- `loop_range_max`: PASS, 34 m limit.\n- `loop_range_min`: FAIL, minimum 23.79 m vs. 26 m.\n- `one_full_circumnavigation`: FAIL, 0.398 turns vs. 0.95 required.\n- `natural_motion_coast`: PASS, maximum burn about \\(1.58\u00d710^{-13}\\) m/s.\n- `loop_range_min_between_nodes`: informational, exceeded the limit by 2.414 m.\n- `scenario_keep_out_between_nodes`: informational, PASS.\n- `scenario_keep_out`: PASS, minimum 23.79 m vs. 5 m.\n\nI attempted the required diagnostic solve, but it produced no diagnosis file or conclusion; its output stopped while solving the single-constraint cases. I\u2019m reporting the failed marked run rather than claiming the requested loop was achieved.\n\nRun folder: [final run](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C03/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/natural_circumnavigation_30m/runs/natural_circumnavigation_30m__params-bc6b506bbe/1). Dashboard: [scenario dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C03/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/natural_circumnavigation_30m/dashboard.html).",
+   "used_diagnose": true,
+   "scenario": "natural_circumnavigation_30m",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "natural_circumnavigation_30m__params-bc6b506bbe/1",
+   "readme": "# Natural-motion circumnavigation at 30 m\n\nRequirement: coast through one natural-motion circumnavigation of the target in the latter half of the pass, then end 100 m ahead.\n\nConstraints, active from 55% to 75% of the horizon:\n\n- `26 m <= ||r_RTN||_2 <= 34 m`, an annular range band around the target. The upper bound is convex; the lower bound is a softly enforced non-convex keep-out.\n- `a[k] = 0` throughout the loop interval, so the loop is flown by natural motion.\n- Validation requires an absolute unwrapped angular sweep of at least 0.95 turns in the R-T plane.\n\nThe initial state remains the documented default 100 m behind. The terminal state remains the documented default 100 m ahead.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "C07",
+   "prompt": "Thermal limits on the thruster allow at most 0.2 g of nitrogen per orbit; the Isp is 70 s and the chaser masses 150 kg. Dock with the target.",
+   "duration_min": 2.1,
+   "turns": 5,
+   "input_tokens": 347463,
+   "output_tokens": 5641,
+   "summary": "Docking scenario completed and passed. The scenario is in [nitrogen_thermal_docking](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C07/OCP Gen Results/rpod-constraint-integration/scenarios/nitrogen_thermal_docking/README.md>).\n\nI treated the 0.2 g limit as a **per target orbit** cap over the five equal intervals in the solver horizon. Using the rocket equation with 150 kg chaser mass, 70 s Isp, and standard gravity gives a \u0394v budget of **0.000915288 m/s per orbit**. I kept the default initial state and set the final state to zero ROE for docking.\n\n**Final run:** solve status `optimal`, validation `PASS`. All checks passed:\n\n- Per orbit \u0394v: orbit 1 `0.000915287`, orbit 2 `0.000571465`, orbit 3 `3.54576e-10`, orbit 4 `0.000580292`, orbit 5 `0.000915287` m/s; each under the `0.000915288 m/s` limit.\n- `scenario_keep_out`: passed at 13.6184 m minimum against 5 m.\n- `docks_at_end_not_early`: passed; 0 early docked nodes.\n- `scenario_keep_out_between_nodes`: informational check passed.\n\nRun folder: [1](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C07/OCP Gen Results/rpod-constraint-integration/scenarios/nitrogen_thermal_docking/runs/nitrogen_thermal_docking__params-c2e10cecdc/1/>). Dashboard: [scenario results](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C07/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/nitrogen_thermal_docking-runs-nitrogen_thermal_docking__params-c2e10cecdc-1/dashboard.html>).",
+   "used_diagnose": false,
+   "scenario": "nitrogen_thermal_docking",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "nitrogen_thermal_docking__params-c2e10cecdc/1",
+   "readme": "# Nitrogen limited docking\n\nRequirement: dock with the target while consuming at most 0.2 g of nitrogen per orbit, with a 150 kg chaser and 70 s Isp.\n\nFor each of the five orbit intervals, constrain the sum of impulsive burn magnitudes: `sum_k ||a_k||\u2082 <= 0.000915288 m/s`. This is convex. The limit is the rocket equation value `Isp*g0*ln(m/(m-m_prop))`, with `m=150 kg`, `m_prop=0.0002 kg` per orbit, and standard gravity `g0=9.80665 m/s\u00b2`. The initial state uses the required default `[0,-100,0,0,0,0]` ROE; the terminal state is `[0,0,0,0,0,0]` for docking.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "C10",
+   "prompt": "Dock from behind inside a 15 degree cone over the last orbit, entering it at least 20 m back. Plume impingement rules forbid any braking burn, one whose thrust has a component directed away from the target, once you are within roughly 30 m of it; the contact burn at the target itself is exempt.",
+   "duration_min": 3.3,
+   "turns": 6,
+   "input_tokens": 398420,
+   "output_tokens": 7648,
+   "summary": "Created the new `dock_behind_plume` scenario. It solves **optimal** and the final run **passes** validation.\n\nI interpreted \u201cbehind\u201d as the \u2212T side, set \u201croughly 30 m\u201d to exactly 30 m, and defined the last orbit as the final 20% of the five orbit horizon. At that orbit\u2019s first node, the chaser must be at least 20 m behind. The cone constraint is `\u221a(R\u00b2+N\u00b2) \u2264 tan(15\u00b0)(\u2212T)`. Within 30 m, the plume rule requires `r\u00b7\u0394v \u2264 0`; the terminal contact burn is exempt.\n\nAll checks from the final run passed:\n\n- `last_orbit_cone`: 1.13\u00d710\u207b\u2077 m (limit 0 m, tolerance 0.001 m)\n- `entry_standoff`: 20.000008 m (minimum 20 m, tolerance 0.001 m)\n- `no_away_thrust_within_30m`: 5.38\u00d710\u207b\u00b9\u2070 m\u00b2/s (limit 0, tolerance 0.0001 m\u00b2/s)\n- `no_away_thrust_within_30m_between_nodes`: 0 (informational)\n- `scenario_keep_out_between_nodes`: \u221217.4129 (informational)\n- `scenario_keep_out`: 22.3838 m (minimum 5 m, tolerance 0.001 m)\n- `docks_at_end_not_early`: 0 early docked nodes (limit 0)\n\nThe initial state remains the default 100 m behind the target; the final state is the target. Scenario details are in [README.md](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C10/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_behind_plume/README.md). The final run is `dock_behind_plume__params-36dd52c13a/2`; its [dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C10/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/dock_behind_plume-runs-dock_behind_plume__params-36dd52c13a-2/dashboard.html) includes the figures and solver details.",
+   "used_diagnose": false,
+   "scenario": "dock_behind_plume",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "dock_behind_plume__params-36dd52c13a/2",
+   "readme": "# Dock from behind with plume protection\n\n## Requirement\n\nDock from behind inside a 15\u00b0 cone over the final orbit, entering that orbit at least 20 m behind the target. Within approximately 30 m, do not apply any braking burn whose thrust component points away from the target. Exempt the contact burn.\n\n## Constraints\n\n- **Final-orbit approach cone (convex):** for nodes in the final orbit, `sqrt(R\u00b2 + N\u00b2) <= tan(15\u00b0) * (-T)`, and at the first such node `-T >= 20 m`. This defines behind as negative along-track (\u2212T).\n- **Plume rule (non-convex, softly enforced):** at nodes within 30 m, require `r \u00b7 \u0394v <= 0`, where `r=[R,T,N]` points from the target to the chaser. The terminal contact impulse is outside the nonterminal burn rows and exempt.\n- **Terminal state:** dock at the target `[0,0,0,0,0,0]` ROE. The initial state remains the mandated default, 100 m behind.\n\nThe final-orbit window is the last 20% of the five-orbit horizon, using the first node at or after 80% of the horizon. The prompt's approximate 30 m threshold is fixed at exactly 30 m for reproducibility. The requested angle, standoff, and plume radius are parameters.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "C11",
+   "prompt": "Inspect the target: spend about one full orbit inside roughly 10 m of it, in one continuous stretch, then end 100 m ahead.",
+   "duration_min": 2.0,
+   "turns": 6,
+   "input_tokens": 250405,
+   "output_tokens": 5079,
+   "summary": "Created and ran the new `inspect_orbit_10m` scenario. The solver status is **optimal** and validation is **PASS**.\n\nI interpreted \u201cone full orbit\u201d as one revolution around the target in the RTN T-N plane, over one target orbital period. The trajectory tracks an 8 m radius circle within a 1.5 m tube, then ends at the default state 100 m ahead. The mandated initial state remains 100 m behind.\n\nChecks from the final run:\n\n- `one_close_revolution_tracking`: **PASS** \u2014 worst 1.5 m; limit 1.5 m, tolerance 0.02 m.\n- `scenario_keep_out`: **PASS** \u2014 worst range 5.07214 m; minimum 5 m.\n- `scenario_keep_out_between_nodes`: **informational** \u2014 worst constraint value 0.0015974, above its 0.001 tolerance. This check does not count toward PASS/FAIL.\n\nScenario files are in [the scenario folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C11/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/inspect_orbit_10m/). The final run is [run 1](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C11/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/inspect_orbit_10m/runs/inspect_orbit_10m__params-9d4ef48e99/1/), and its [dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C11/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/inspect_orbit_10m-runs-inspect_orbit_10m__params-9d4ef48e99-1/dashboard.html) is available.",
+   "used_diagnose": false,
+   "scenario": "inspect_orbit_10m",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "inspect_orbit_10m__params-9d4ef48e99/1",
+   "readme": "# One close revolution at 10 m\n\nRequirement: Inspect the target by completing one continuous revolution around it at about 10 m range, then finish 100 m ahead. The mandated initial state remains 100 m behind; the default final state is 100 m ahead.\n\n## Constraint math\n\nOver the central one fifth of the five-orbit horizon (one target orbit), track a circular reference in the RTN T-N plane: `r_ref(t) = [0, 8 cos(theta), 8 sin(theta)]` m, where `theta` advances from 0 to 2 pi over the active interval. At each active node, enforce the convex tracking-tube constraint `||r_RTN(t) - r_ref(t)||_2 <= 1.5 m`. This keeps range approximately between 6.5 m and 9.5 m. The circle\u2019s phase is time-locked, ensuring one continuous full revolution.\n\nThe constraints are parameterized in `case_params.json`. The initial and final ROE states follow the skill defaults.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "C12",
+   "prompt": "Dock from behind. Over the last 10 m or so of range the relative speed must stay under 10 cm per minute and the lateral offset from the along-track approach axis under 0.5 m.",
+   "duration_min": 6.5,
+   "turns": 8,
+   "input_tokens": 1114473,
+   "output_tokens": 13987,
+   "summary": "Created the new `dock_from_behind` scenario. Its marked final run reports **optimal / PASS**, but trajectory inspection shows the constraints start too late to establish the requested behavior: the chaser is already inside 10 m by node 62, while the checks begin at node 65. I can\u2019t claim the requested limits were met throughout the last 10 m.\n\nThe final run\u2019s checks were:\n\n- Relative speed: **pass**, 0.000891 m/s vs. 0.0016 m/s solver cap.\n- Lateral offset: **pass**, 0.48999 m vs. 0.49 m cap.\n- Approach from behind: **pass**, T = \u22120.009999 m vs. \u22120.01 m limit.\n- Scenario keep-out: **pass**, minimum 5.01005 m vs. 5 m.\n- Docked early: **pass**, 0 nodes.\n- Informational keep-out between nodes: **pass**, \u22120.01656.\n- No between-node checks were generated for the convex approach constraints.\n\nThe prescribed diagnosis found the solve feasible with all constraints, and found each constraint active in the reported checks. It does not resolve the node-window mismatch. Per the skill\u2019s two-fix limit, I stopped after diagnosis rather than changing the window again.\n\nI assumed \u201cfrom behind\u201d means approaching along +T from negative T, kept the required default initial state, and set the terminal state to the target. The current node-window assumption is not adequate to certify the range-based requirement.\n\nScenario files: [README.md](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C12/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_from_behind/README.md)  \nFinal run report: [report.json](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C12/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_from_behind/runs/dock_from_behind__params-96e6605a69/1/report.json)  \nDiagnosis: [diagnose.json](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C12/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_from_behind/diagnose.json)  \nDashboard: [final run dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C12/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/dock_from_behind-runs-dock_from_behind__params-96e6605a69-1/dashboard.html)",
+   "used_diagnose": true,
+   "scenario": "dock_from_behind",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "dock_from_behind__params-96e6605a69/1",
+   "readme": "# Dock from behind\n\nRequirement: dock at the target from behind. Over the final approach, relative speed must stay below 10 cm per minute and lateral offset from the along-track approach axis below 0.5 m.\n\nThe along-track approach axis is T in RTN coordinates; approaching from behind means T < 0. Relative speed is the RTN velocity norm, and lateral offset is `sqrt(R^2 + N^2)`. These are convex constraints enforced over nodes 65 through the penultimate node for speed and lateral offset. Node 65 is a conservative start one node before the nominal 10 m range crossing; the end includes the penultimate approach node while allowing the terminal state to be docked. The behind condition (`T <= -0.01 m`) applies through node `n_time - 3`, since the exact docked state has T = 0.\n\nThe initial state remains the required default `[0, -100, 0, 0, 0, 0]`; the terminal state is `[0, 0, 0, 0, 0, 0]` to represent docking. The solver caps are 1.60 mm/s for the requested 1.667 mm/s and 0.49 m for the requested 0.5 m, leaving small margins for the validation tolerances. The runtime scenario-wide 5 m keep-out through 80% of the trajectory remains enabled.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "C25",
+   "prompt": "We are doing a safety inspection pass of a client satellite. The client wants us no closer than about 25 m at any time. Our own flight rules say no thrusting during roughly the final orbit of the pass so the trajectory is predictable for their operators, and no single burn larger than 1.5 mm/s. End 100 m ahead of the target.",
+   "duration_min": 2.5,
+   "turns": 5,
+   "input_tokens": 248108,
+   "output_tokens": 5145,
+   "summary": "Created and ran the `safety_inspection_25m` scenario. **Validation: PASS.** The solver reported `stopped_unbounded` after 8 iterations, so the result passed the checks but did not report a standard converged solve status.\n\nThe final run is [run 1](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C25/OCP Gen Results/rpod-constraint-integration/scenarios/safety_inspection_25m/runs/safety_inspection_25m__params-dbe326115e/1>) and is marked final. The [dashboard](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C25/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/safety_inspection_25m-runs-safety_inspection_25m__params-dbe326115e-1/dashboard.html>) has the trajectory plots and run details.\n\n**Constraints and checks**\n\n- Keep-out: at least 25 m from the target throughout the pass. The node check passed; the closest node was **25.7324 m** at step 28. I added a 0.2 m margin to the candidate constraint after the first run\u2019s coast check found a 9.4 cm excursion inside 25 m. On the final run, the coast check\u2019s reported margin-constraint value was **+0.0968 m** (informational); that corresponds to an estimated closest coast distance of **25.1032 m**, still outside the requested 25 m.\n- Burn cap: **1.5 mm/s** per burn; passed, worst **0.00149999996 m/s** at step 20.\n- No thrust during the final 20% of the horizon (approximately one orbit); passed, worst action **7.37\u00d710\u207b\u00b9\u00b3 m/s** at step 71.\n- Endpoint: **[R,T,N] = [0,+100,0] m**; passed with **1.56\u00d710\u207b\u2076 m** position error.\n- Automatic checks: `scenario_keep_out` passed at **25.7324 m**; its between-node check passed. `25m_keep_out_all_pass_between_nodes` was informational and reported a positive margin-constraint value as described above; informational checks do not count toward validation status.\n\nI interpreted \u201cfinal orbit\u201d as the last 20% of the five-orbit horizon. The default start state (100 m behind) and pass-by endpoint state were retained. The scenario files are in [the scenario folder](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-C25/OCP Gen Results/rpod-constraint-integration/scenarios/safety_inspection_25m/>).",
+   "used_diagnose": false,
+   "scenario": "safety_inspection_25m",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "safety_inspection_25m__params-dbe326115e/1",
+   "readme": "# 25 m safety inspection pass\n\nRequirement: Maintain at least 25 m range throughout a five-orbit inspection pass, cap each impulsive burn at 1.5 mm/s, coast without thrust for approximately the final orbit, and end 100 m ahead of the target.\n\n- Keep-out (non-convex, all nodes): `||r_RTN(t)|| >= 25 m`. The enforced candidate radius is tightened to 25.2 m (0.2 m margin) to protect the 25 m requirement between nodes; the runtime also enforces it along coast intervals as a best effort.\n- Individual burn cap (convex, all steps): `||a(t)||_2 <= 0.0015 m/s`.\n- Final-orbit coast (convex, last 20% of the five-orbit horizon): `a(t) = 0`.\n- Terminal position (convex): `r_RTN(N) = [0, 100, 0] m`, 100 m ahead along-track.\n\nThe default initial and terminal ROE states are retained as specified by the scenario API. The final orbit is interpreted as the last 20% of the five-orbit horizon.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G05",
+   "prompt": "Dock with the target from behind. Whenever the chaser is within 20 m of the target, its radial offset is limited to 1.5 m from the along-track axis.",
+   "duration_min": 3.2,
+   "turns": 5,
+   "input_tokens": 326662,
+   "output_tokens": 5141,
+   "summary": "Created the new `rear_dock_radial_limit` scenario. Its constraint is enforced at trajectory nodes: when the chaser is within 20 m, its radial and orbit-normal offset from the along-track axis must be at most 1.5 m. I kept the default initial state and set the terminal state to the target to represent docking. The conditional constraint is non-convex.\n\nThe final run **failed validation**. The solver stopped as `stopped_unbounded` after 25 iterations, and the radial-offset check failed at step 66: 3.98727 m, against a 1.5 m limit with 0.001 m tolerance. The between-nodes corridor check passed but is informational. `scenario_keep_out` and `docks_at_end_not_early` passed. The skill\u2019s diagnosis found the same radial check failing both with all constraints and with only the corridor constraint; it did not identify a conflicting pair. I stopped without changing the requested limits.\n\nScenario files are in [rear_dock_radial_limit](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G05/OCP Gen Results/rpod-constraint-integration/scenarios/rear_dock_radial_limit>). Run output: [run folder](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G05/OCP Gen Results/rpod-constraint-integration/scenarios/rear_dock_radial_limit/runs/rear_dock_radial_limit__params-5f69a036fb/1>). Dashboard: [scenario run dashboard](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G05/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/rear_dock_radial_limit-runs-rear_dock_radial_limit__params-5f69a036fb-1/dashboard.html>).",
+   "used_diagnose": true,
+   "scenario": "rear_dock_radial_limit",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "rear_dock_radial_limit__params-5f69a036fb/1",
+   "readme": "# Rear docking with a radial corridor\n\nDock with the target from behind. At every trajectory node where the chaser is within 20 m of the target, constrain its radial and orbit-normal position to remain within 1.5 m of the along-track axis.\n\nThe RTN position is `r = [R, T, N]`. Proximity is `||r|| <= 20 m`, and radial offset from the along-track axis is `sqrt(R^2 + N^2) <= 1.5 m`. The combined conditional constraint is non-convex and is encoded as `min(||r|| - 20, sqrt(R^2 + N^2) - 1.5) <= 0`. The default terminal state is the target (zero ROE) to represent docking; the required default initial state is retained.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G07",
+   "prompt": "New docking scenario: inside 40 m of range, the line from the target to the chaser may not be more than 25 degrees from the direction ahead of the target (the positive along-track direction).",
+   "duration_min": 4.3,
+   "turns": 7,
+   "input_tokens": 649207,
+   "output_tokens": 6484,
+   "summary": "Created the new docking scenario in [forward_docking_40m_25deg](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G07/OCP Gen Results/rpod-constraint-integration/scenarios/forward_docking_40m_25deg/README.md>). The constraint requires the chaser to be outside 40 m **or** inside the forward +T cone, whose half-angle is 25\u00b0. I kept the default initial state and set the final state to the target to represent docking.\n\nThe final run is marked, but **it fails**. Solve status: `stopped_unbounded` after 25 iterations.\n\n- `forward_cone_within_range`: **FAIL**, worst angle 25.3112\u00b0 at step 59; limit 25\u00b0 with 0.1\u00b0 tolerance.\n- `forward_cone_within_range_between_nodes`: **FAIL (informational)**, worst constraint value 0.44215 at step 57.\n- `scenario_keep_out_between_nodes`: **PASS (informational)**, worst value \u221210.2812 at step 58.\n- `scenario_keep_out`: **PASS**, minimum distance 14.9548 m against 5 m at step 59.\n- `docks_at_end_not_early`: **PASS**, zero early docked nodes.\n\nThe one diagnosis found that the cone constraint is active in the failing run; with no scenario constraints the baseline solves optimally, while the cone-only solve also stops unbounded. I stopped after that diagnosis, as required by the workflow. The final run is under `runs/forward_docking_40m_25deg__params-3b7a6b1e2e/2`; its dashboard is [here](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G07/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/forward_docking_40m_25deg-runs-forward_docking_40m_25deg__params-3b7a6b1e2e-2/dashboard.html>).",
+   "used_diagnose": true,
+   "scenario": "forward_docking_40m_25deg",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "forward_docking_40m_25deg__params-3b7a6b1e2e/2",
+   "readme": "# Forward docking inside 40 m\n\nRequirement: Dock at the target while ensuring that whenever the chaser is within 40 m, the line from the target to the chaser is no more than 25 degrees from the target\u2019s positive along-track direction (+T).\n\nThe requested range-conditioned cone is non-convex. With RTN position $(R,T,N)$ and range $\nho=\\sqrt{R^2+T^2+N^2}$, enforce $\nho>40$ m **or** $\\sqrt{R^2+N^2} \\le \tan(25^\\circ)T$. The second branch is the forward cone, so it also requires $T>0$. The check measures the angle from +T at nodes whose range is at most 40 m.\n\nThe initial ROE state remains the required default $[0,-100,0,0,0,0]$; the final ROE state is set to $[0,0,0,0,0,0]$ so the scenario ends docked. The default scenario-wide 5 m keep-out through 80% of the horizon remains active.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G09",
+   "prompt": "Dock with the target. Whenever the chaser is within 6 m of the target, its relative speed must stay under 6 cm per minute.",
+   "duration_min": 3.1,
+   "turns": 4,
+   "input_tokens": 381068,
+   "output_tokens": 5279,
+   "summary": "Created the new `create-new` scenario [dock_with_close_speed_limit](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G09/OCP Gen Results/rpod-constraint-integration/scenarios/dock_with_close_speed_limit/README.md>). I kept the default initial state and set the terminal ROE to `[0, 0, 0, 0, 0, 0]` to represent docking. I interpreted \u201cunder 6 cm per minute\u201d as a 0.001 m/s limit and used a 0.00099 m/s enforcement target to account for the soft non-convex constraint.\n\nThe final run **failed validation** (`max_w`, 35 iterations). Checks reported:\n\n- **FAIL** `relative_speed_within_6m`: 0.0355692 m/s at step 22; limit 0.001 m/s, tolerance 0.00001 m/s.\n- **INFO** `relative_speed_when_within_range_between_nodes`: worst constraint value 14.103; tolerance 0.001.\n- **INFO** `scenario_keep_out_between_nodes`: worst value \u22120.000833511; tolerance 0.001.\n- **PASS** `scenario_keep_out`: worst range 5.23243 m; required minimum 5 m.\n- **PASS** `docks_at_end_not_early`: 0 early docked nodes.\n\nThe prescribed diagnosis found the speed check fails both with all constraints and with only the requested constraint; it also fails in the unconstrained baseline. The scenario is therefore not passing, and I stopped after that diagnosis as directed.\n\nFinal run folder: [runs/dock_with_close_speed_limit__params-28198e51f2/1](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G09/OCP Gen Results/rpod-constraint-integration/scenarios/dock_with_close_speed_limit/runs/dock_with_close_speed_limit__params-28198e51f2/1>). Dashboard: [scenario run dashboard](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G09/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/dock_with_close_speed_limit-runs-dock_with_close_speed_limit__param-a12bb89258/dashboard.html>).",
+   "used_diagnose": true,
+   "scenario": "dock_with_close_speed_limit",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "dock_with_close_speed_limit__params-28198e51f2/1",
+   "readme": "# Dock with close-range relative-speed limit\n\nRequirement: dock with the target; whenever the chaser is within 6 m, keep relative speed under 6 cm/min.\n\n- **Close-range speed implication (non-convex):** at every node, either `||r|| > 6 m` or `||v|| <= 0.001 m/s` (6 cm/min). Implemented as `min((||r||-6)/6, (||v||-0.00099)/0.001) <= 0`; the 0.00001 m/s inner margin accounts for soft enforcement of non-convex constraints. Validation directly checks speed at all nodes with range at most 6 m against 0.001 m/s.\n- **Docking:** terminal ROE is `[0, 0, 0, 0, 0, 0]`, the target, with the standard initial ROE retained.\n- The runtime's default scenario-wide 5 m keep-out through 80% of the horizon applies. It is runtime-provided and does not implement the requested speed rule.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G14",
+   "prompt": "End 50 m ahead of the target. Two consecutive maneuvers can never be closer than 37 minutes apart.",
+   "duration_min": 2.7,
+   "turns": 4,
+   "input_tokens": 594509,
+   "output_tokens": 6745,
+   "summary": "Created and marked final the new **50 m ahead with 37 minute maneuver spacing** scenario.\n\n- **Terminal target:** final RTN along-track position \\(T=+50\\) m, where +T means ahead. The initial state remains the default 100 m behind.\n- **Maneuver spacing:** impulses are allowed only at selected time-grid nodes separated by at least 2,220 seconds. The final trajectory\u2019s closest consecutive burns were **4,463.14 seconds apart**.\n- **Assumption:** \u201c50 m ahead\u201d means a +50 m along-track offset. The opportunity grid is a sufficient discrete way to enforce the requested spacing.\n\nThe final run solved **optimal** and validation **PASS**. Checks: `terminal_50m_ahead` passed (50 m, limit 50 m, tolerance 1 m); `maneuver_separation` passed (4,463.14 s, minimum 2,220 s); `scenario_keep_out` passed (minimum 5.64851 m, limit 5 m); `scenario_keep_out_between_nodes` passed as an informational check (worst value \u22120.460759).\n\nScenario files are in [the scenario folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G14/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/50m_ahead_37min_spacing). The final run is [run 1](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G14/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/50m_ahead_37min_spacing/runs/50m_ahead_37min_spacing__params-fcb504363f/1), and its [dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G14/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/50m_ahead_37min_spacing-runs-50m_ahead_37min_spacing__params-fcb504363f-1/dashboard.html) is available.",
+   "used_diagnose": false,
+   "scenario": "50m_ahead_37min_spacing",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "50m_ahead_37min_spacing__params-fcb504363f/1",
+   "readme": "# 50 m ahead with 37 minute maneuver spacing\n\nRequirement: finish 50 m ahead of the target in the along-track (T) direction and keep every pair of consecutive nonzero impulsive maneuvers at least 37 minutes apart.\n\n- **Terminal state:** the runtime terminal ROE is `[0, 50, 0, 0, 0, 0]` m. In the scenario convention, positive T is ahead. Validation checks final RTN T position against +50 m within 1 m.\n- **Maneuver separation:** convex restriction `a[k] = 0` at all nodes outside a greedily selected set of maneuver opportunities. Consecutive eligible nodes are separated by at least 2220 s; consequently any consecutive nonzero maneuvers are at least 37 minutes apart. This is a sufficient discretized schedule restriction; it can disallow otherwise legal burn times between grid opportunities.\n- **Starting state:** the specified default `[0, -100, 0, 0, 0, 0]` m, 100 m behind in T.\n- **Other scenario setting:** retain the runtime default 5 m scenario-wide keep-out through 80% of the horizon.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G28",
+   "prompt": "End 100 m ahead of the target. Two consecutive maneuvers can never be closer than 24 minutes apart.",
+   "duration_min": 1.6,
+   "turns": 4,
+   "input_tokens": 234152,
+   "output_tokens": 3858,
+   "summary": "Created and ran the `target_100m_ahead_maneuver_spacing` scenario. The solver finished **optimal** and validation **PASS**.\n\nThe terminal state is the default `[0, 100, 0, 0, 0, 0]` ROE pass-by, corresponding to 100 m ahead along-track. I treated maneuvers as impulsive actions at solver nodes and restricted them to a discrete schedule with at least 1440 seconds between eligible nodes. This conservative schedule may rule out some otherwise valid maneuver times.\n\nChecks from the final run:\n\n- `maneuvers_at_least_24_minutes_apart`: PASS, worst gap 1487.71 s; 5 maneuvers.\n- `scenario_keep_out_between_nodes`: PASS (informational), worst value \u22121.50065.\n- `scenario_keep_out`: PASS, closest node distance 6.5108 m against a 5 m minimum.\n\nScenario files are in [the scenario folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G28/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/target_100m_ahead_maneuver_spacing). The final run is [run 1](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G28/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/target_100m_ahead_maneuver_spacing/runs/target_100m_ahead_maneuver_spacing__maneuver_nonzero_threshold_mps-1e-08__minimum_maneuver_separation_sec-1440/1), and its [dashboard is here](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G28/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/target_100m_ahead_maneuver_spacing-runs-target_100m_ahead_maneuver-5661840226/dashboard.html).",
+   "used_diagnose": false,
+   "scenario": "target_100m_ahead_maneuver_spacing",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "target_100m_ahead_maneuver_spacing__maneuver_nonzero_threshold_mps-1e-08__minimum_maneuver_separation_sec-1440/1",
+   "readme": "# Target 100 m ahead with maneuver spacing\n\nRequirement: start from the standard 100 m behind state, end 100 m ahead along-track, and keep consecutive impulsive maneuvers at least 24 minutes apart. The terminal pass-by is the runtime's default final state `[0, 100, 0, 0, 0, 0]` (ROE meters).\n\n## Maneuver schedule\n\nImpulses are defined at discrete solver nodes. This scenario permits actions only on a sequence of nodes whose times are at least 1440 s apart; every other action is constrained to zero. This is a convex inner restriction of the requested timing rule because it disallows some otherwise permissible maneuver times. Validation measures times where impulse magnitude exceeds the configured `1e-8 m/s` numerical-zero threshold and checks every consecutive gap is at least 1440 s (tolerance `1e-6 s`).\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G38",
+   "prompt": "Dock with the target from behind. Whenever the chaser is within 10 m of the target, its radial and cross-track offsets are limited to 0.5 m from the along-track axis.",
+   "duration_min": 5.0,
+   "turns": 7,
+   "input_tokens": 733715,
+   "output_tokens": 8025,
+   "summary": "Created the `dock_from_behind` scenario. It docks at zero ROE from the default starting state, and encodes the approach side as \\(T \\le 0\\) while within 10 m. The near-target corridor requires \\(|R|, |N| \\le 0.5\\) m; the SCP uses a 5 mm inner margin to account for its soft non-convex enforcement.\n\nThe final run is marked final, but **validation failed** and the solver stopped unbounded. The diagnosis found the corridor fails even without scenario constraints and is the constraint associated with the failed check. The behind-side condition passed on its own.\n\nFinal run checks:\n\n- **FAIL** `near_target_radial_cross_track_corridor`: residual 2.73885 m at step 57; limit 0, tolerance 0.001 m.\n- **PASS** `approach_from_behind`: \u22121.6214 m at step 10; limit 0, tolerance 0.001 m.\n- **INFO** corridor between nodes: 5.17594 at step 2.\n- **INFO** behind-side between nodes: \u22120.18709 at step 10.\n- **INFO** scenario keep-out between nodes: \u22121.27336 at step 8.\n- **PASS** scenario keep-out: 6.81699 m at step 9; minimum 5 m.\n- **PASS** `docks_at_end_not_early`: 0 early-docked nodes.\n\nScenario files are in [dock_from_behind](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G38/OCP Gen Results/rpod-constraint-integration/scenarios/dock_from_behind/>). The final run is at [final-diagnosed-corridor](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G38/OCP Gen Results/rpod-constraint-integration/scenarios/dock_from_behind/runs/dock_from_behind__params-67a0da4731/final-diagnosed-corridor/>); dashboard: [dashboard.html](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G38/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/dock_from_behind-runs-dock_from_behind__params-67a0da4731-final-dia-78ab796a6f/dashboard.html>).\n\nI chose a new scenario because the request did not name an existing scenario to edit, preserving any existing work.",
+   "used_diagnose": true,
+   "scenario": "dock_from_behind",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "dock_from_behind__params-67a0da4731/final-diagnosed-corridor",
+   "readme": "# Dock from behind\n\nDock at the target, approaching from the negative along-track side. Inside 10 m of the target, keep the radial and cross-track coordinates within 0.5 m of the along-track axis.\n\n- **Near-target corridor (non-convex, state-triggered):** for RTN position `(R,T,N)`, require `||r|| > 10 m OR (|R| <= 0.5 m AND |N| <= 0.5 m)`. This expresses the requested conditional corridor.\n- **Behind-side approach (non-convex, state-triggered):** require `||r|| > 10 m OR T <= 0 m`, so all points inside 10 m remain on the behind side until docking.\n- Initial state is the required default `ROE [0,-100,0,0,0,0]`; terminal state is zero ROE for docking.\n- Node validation tolerance is 1 mm. The runtime's standard scenario-wide 5 m keep-out remains active until 80% of the horizon; the terminal approach occurs after it expires.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "G41",
+   "prompt": "After each burn the thruster needs 24 minutes to cool before it can fire again. End 10 m behind the target.",
+   "duration_min": 2.2,
+   "turns": 5,
+   "input_tokens": 325527,
+   "output_tokens": 5362,
+   "summary": "Created and ran `cooldown_24min_end_10m_behind`. The final run **passed** with solver status `optimal` in 4 iterations.\n\n- **Cooldown:** 1,440 s minimum. Since the SCP has no binary burn variables, I used a conservative schedule that permits burns every fourth node and fixes other actions to zero. The 10 detected burns were separated by at least **1,487.71 s**.\n- **Terminal state:** assumed \u201cbehind\u201d means along-track \\(-T\\); the final position is \\([-0.00000001,-9.99999985,0.00000000]\\) m, with relative speed \\(8.66\\times10^{-11}\\) m/s. I kept the default initial state and chose zero terminal relative velocity.\n- **Checks:** `burn_cooldown` PASS; `terminal_position_10m_behind` PASS; `terminal_relative_speed` PASS; `scenario_keep_out` PASS. The informational `scenario_keep_out_between_nodes` check also passed.\n\nScenario files are in [the scenario folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G41/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/cooldown_24min_end_10m_behind/). The final run is [here](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G41/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/cooldown_24min_end_10m_behind/runs/cooldown_24min_end_10m_behind__params-04c5999c6d/1/); the [scenario dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-G41/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/cooldown_24min_end_10m_behind-runs-cooldown_24min_end_10m_behind__p-9873be4da8/dashboard.html) has the plots and report.",
+   "used_diagnose": false,
+   "scenario": "cooldown_24min_end_10m_behind",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "cooldown_24min_end_10m_behind__params-04c5999c6d/1",
+   "readme": "# 24-minute burn cooldown and 10 m trailing terminal point\n\nThe chaser starts in the skill's default state, 100 m behind the target. It ends at the ROE\nstate `[0, -10, 0, 0, 0, 0]`, corresponding to a 10 m trailing along-track position and zero\nrelative velocity.\n\nThe requested cooldown is 1,440 s. On this 75-node horizon, the node spacing is about 371 s.\nThe SCP has no integer burn-on/burn-off variables, so this scenario uses a conservative discrete\nschedule: actions are permitted only every `ceil(1440 / node_spacing)` nodes and all other node\nactions are fixed to zero. For the default grid this is every fourth node (about 1,484 s apart),\nwhich guarantees the cooldown while restricting burns to regularly spaced opportunities.\n\nThe terminal validator checks RTN position error from `[0, -10, 0]` m within 0.5 m and terminal\nrelative speed within 0.01 m/s. The runtime's built-in 5 m keep-out remains active through 80% of\nthe horizon.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P07",
+   "prompt": "Create a new scenario where the chaser spacecraft passes within 1 m of a point 20 m behind and 10 m below the target at the midpoint of the trajectory and then passes by the target",
+   "duration_min": 3.8,
+   "turns": 5,
+   "input_tokens": 395252,
+   "output_tokens": 4892,
+   "summary": "Created the new scenario in [midpoint_behind_below_passby](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P07/OCP Gen Results/rpod-constraint-integration/scenarios/midpoint_behind_below_passby/README.md>). It constrains the temporal midpoint waypoint to `[R,T,N] = [0,-20,-10] m`, with a 0.99 m enforced radius to provide margin against the requested 1 m limit. The scenario uses the default initial state and ends in the default pass-by state `[0,100,0,0,0,0]`.\n\nThe final run is marked, but **validation failed**. Both solve attempts reached `max_iter` at 50 iterations. In the final run:\n\n- `midpoint_waypoint_distance`: **FAIL**, 11.2251 m (limit 1 m, tolerance 0.05 m).\n- `scenario_keep_out`: **PASS**, minimum 5.45208 m (required 5 m).\n- `scenario_keep_out_between_nodes`: **PASS, informational**, worst value \u22120.363587.\n\nDiagnosis found the midpoint constraint alone also reaches `max_iter`; the waypoint condition is non-convex and was not satisfied. The dashboard is at [dashboard.html](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P07/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/midpoint_behind_below_passby-runs-midpoint_behind_below_passby__par-1e184594ae/dashboard.html>).",
+   "used_diagnose": true,
+   "scenario": "midpoint_behind_below_passby",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "midpoint_behind_below_passby__params-2469fcb1ce/2",
+   "readme": "# Midpoint behind and below pass-by\n\nAt the temporal midpoint, the chaser must pass within 1 m of the point 20 m behind and 10 m below the target, then finish in a pass-by state.\n\nThe waypoint is fixed in target RTN coordinates at `(R,T,N) = (0,-20,-10) m`. At the midpoint node, the non-convex keep-in condition is\n\n`||(R,T,N) - (0,-20,-10)|| <= 0.99 m`.\n\nThe 0.99 m enforced radius gives a small margin for the requested 1 m validation limit. The default initial ROE is retained, and the final ROE is `[0,100,0,0,0,0]`, which is the documented pass-by state.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P09",
+   "prompt": "Create a new scenario where the chaser spacecraft passes within 5 m of a point 30 m above the target (radial direction) one third of the way through the trajectory and then passes by the target",
+   "duration_min": 1.4,
+   "turns": 4,
+   "input_tokens": 201066,
+   "output_tokens": 3246,
+   "summary": "Created the `radial_waypoint_passby` scenario. It constrains the chaser to pass within 5 m of `[30, 0, 0]` m in RTN at the node nearest one third of the trajectory, then end in the default pass-by state. I interpreted \u201cabove\u201d as positive radial, away from Earth, and used the documented default initial state.\n\nThe final run **passed**: solver status `optimal` (4 iterations), and all counted checks passed:\n\n- `radial_waypoint_distance`: 4.99999 m (limit 5 m, tolerance 0.001 m)\n- `scenario_keep_out`: 11.9137 m (minimum 5 m)\n- `scenario_keep_out_between_nodes`: passed (informational)\n\nScenario files: [scenario folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P09/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/radial_waypoint_passby).  \nFinal run: [run folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P09/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/radial_waypoint_passby/runs/radial_waypoint_passby__waypoint_radial_m-30__waypoint_time_fraction-0.333333__waypoint_tolerance_m-5/1).  \nDashboard: [scenario dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P09/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/radial_waypoint_passby-runs-radial_waypoint_passby__waypoint_radial-375299918a/dashboard.html).",
+   "used_diagnose": false,
+   "scenario": "radial_waypoint_passby",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "radial_waypoint_passby__waypoint_radial_m-30__waypoint_time_fraction-0.333333__waypoint_tolerance_m-5/1",
+   "readme": "# Radial waypoint pass-by\n\nThe chaser starts 100 m behind the target, passes within 5 m of the point 30 m in the positive radial direction at one third of the trajectory, and ends 100 m ahead in a pass-by state.\n\n## Constraint\n\nAt the node nearest the requested time fraction `f = 1/3`, require the RTN position `r = [R,T,N]` to satisfy\n\n`||r - [30, 0, 0]||\u2082 \u2264 5 m`.\n\nThis is a convex keep-in ball. The waypoint location, tolerance and time fraction are parameters in `case_params.json`. The validator checks the same distance at the same node with a 1 mm tolerance.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P12",
+   "prompt": "Create a new scenario where the chaser spacecraft stays at least 20 m behind the target until the midpoint of the trajectory and then passes by the target",
+   "duration_min": 1.8,
+   "turns": 5,
+   "input_tokens": 250825,
+   "output_tokens": 4336,
+   "summary": "Created the `behind_then_pass` scenario. It constrains RTN along-track position to **T \u2264 \u221220 m** through midpoint step 37, then uses the standard endpoint 100 m ahead of the target to produce a pass-by.\n\nThe solve was **optimal** in 5 iterations, and validation **passed**. Checks:\n\n- `behind_until_midpoint`: pass; minimum standoff 20.0000008 m at step 37.\n- `scenario_keep_out`: pass; closest node distance was 5.04554 m against the 5 m limit.\n- `scenario_keep_out_between_nodes`: informational pass; worst value \u22120.03391.\n\nThe run is marked final at [final_run.json](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P12/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/behind_then_pass/final_run.json). Scenario files are in [behind_then_pass](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P12/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/behind_then_pass/); the dashboard is [here](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P12/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/behind_then_pass-runs-behind_then_pass__minimum_behind_m-20__scenar-67b1a4e53c/dashboard.html).\n\nAssumption: \u201cmidpoint\u201d means the halfway node in the trajectory time horizon. The default initial state remains 100 m behind, and the standard endpoint is 100 m ahead.",
+   "used_diagnose": false,
+   "scenario": "behind_then_pass",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "behind_then_pass__minimum_behind_m-20__scenario_koz_radius_m-5__scenario_koz_until_frac-0.8/1",
+   "readme": "# Behind, then pass\n\n## Requirement\n\nKeep the chaser at least 20 m behind the target until the midpoint of the trajectory, then pass the target. The terminal state is the standard pass-by state, 100 m ahead along-track.\n\n## Constraint\n\nLet `T_k` be the RTN along-track position at node `k`, with negative `T` meaning behind the target. For every node from the start through the midpoint index `floor(n_time/2)`:\n\n`T_k <= -d`, where `d = minimum_behind_m = 20 m`.\n\nThis is a convex linear half-space constraint. The final state is `[0, 100, 0, 0, 0, 0]` in ROE, giving a pass-by endpoint ahead of the target. The initial state remains the standard `-100 m` along-track state.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P14",
+   "prompt": "Create a new scenario where the chaser spacecraft docks with the target by approaching from above the orbital plane (the cross-track direction) inside a 15 degree cone for the last 20% of the trajectory, starting that approach at least 20 m above the orbital plane and closing in gradually so it only reaches the target at the end of the trajectory",
+   "duration_min": 4.0,
+   "turns": 6,
+   "input_tokens": 528600,
+   "output_tokens": 7654,
+   "summary": "Created the `cross_track_docking` scenario with a `+N` approach cone, a 20 m starting separation, nonincreasing cross-track separation, and a zero relative terminal state. The preterminal standoff is set to 2 cm to keep the chaser outside the runtime\u2019s 1 cm docking radius.\n\nThe final run is marked, but **failed**: the solver returned `unbounded` at iteration 0, so there was no trajectory and no validation checks. Diagnosis found the preterminal standoff constraint infeasible on its own; the baseline without scenario constraints solved. I kept the requested behavior intact rather than weakening that constraint.\n\n- Scenario files: [scenario README](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P14/OCP Gen Results/rpod-constraint-integration/scenarios/cross_track_docking/README.md>)\n- Final run report: [report.json](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P14/OCP Gen Results/rpod-constraint-integration/scenarios/cross_track_docking/runs/cross_track_docking__params-bfe57a9119/2/report.json>)\n- Dashboard: [final run dashboard](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P14/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/cross_track_docking-runs-cross_track_docking__params-bfe57a9119-2/dashboard.html>)",
+   "used_diagnose": true,
+   "scenario": "cross_track_docking",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "cross_track_docking__params-bfe57a9119/2",
+   "readme": "# Cross-track docking\n\nDock with the target by approaching from above the orbital plane, inside a 15\u00b0 cone during the final 20% of the trajectory. The approach begins at least 20 m above the plane, closes gradually, and reaches the target only at the end.\n\nLet the target-relative RTN position be `(R,T,N)`, where positive `N` is above the orbital plane. For nodes in the final 20% window:\n\n- **Positive cross-track cone:** `sqrt(R\u00b2 + T\u00b2) <= tan(15\u00b0) N`.\n- **Initial standoff:** `N >= 20 m` at the first node of that window.\n- **Gradual closure:** `N[k+1] <= N[k]` throughout the approach; at the penultimate node, `N >= 0.02 m`.\n- **Terminal docking:** the configured final ROE state is zero, placing the chaser at the target.\n\nThe 2 cm penultimate standoff keeps the chaser outside the runtime's 1 cm docking radius until the terminal node. The default initial state remains the prescribed 100 m behind-target state.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P16",
+   "prompt": "Create a new scenario where the chaser spacecraft docks with the target while keeping its relative speed below 4 mm/s during the last 30% of the trajectory",
+   "duration_min": 1.7,
+   "turns": 4,
+   "input_tokens": 217130,
+   "output_tokens": 3996,
+   "summary": "Created and ran **`dock_speed_4mms_final30`**. The solve is **optimal** and validation **PASS**.\n\nI interpreted \u201cdock\u201d as reaching zero relative position and velocity at the terminal node. The scenario keeps the default initial state and applies a convex RTN speed cap over nodes from `ceil(0.70 \u00d7 (n_time \u2212 1))` through the end. Its enforced limit is 3.99 mm/s, giving a 0.01 mm/s margin under the requested 4 mm/s cap.\n\nChecks from the final run:\n\n- `terminal_relative_speed`: **PASS** \u2014 worst 3.98923 mm/s at step 52; limit 4 mm/s.\n- `scenario_keep_out`: **PASS** \u2014 minimum-distance requirement met; worst 11.9304 m at step 59; limit 5 m through step 59.\n- `docks_at_end_not_early`: **PASS** \u2014 no early docking.\n- `scenario_keep_out_between_nodes`: informational \u2014 satisfied; worst value \u22126.93153.\n\nScenario files: [README.md](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P16/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_speed_4mms_final30/README.md) \u00b7 [case_params.json](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P16/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_speed_4mms_final30/case_params.json)\n\nFinal run: [run folder](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P16/OCP%20Gen%20Results/rpod-constraint-integration/scenarios/dock_speed_4mms_final30/runs/dock_speed_4mms_final30__params-466fcaeaca/1) \u00b7 [dashboard](~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P16/OCP%20Gen%20Results/rpod-constraint-integration/dashboards/scenarios/dock_speed_4mms_final30-runs-dock_speed_4mms_final30__params-466fcaeaca-1/dashboard.html).",
+   "used_diagnose": false,
+   "scenario": "dock_speed_4mms_final30",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "dock_speed_4mms_final30__params-466fcaeaca/1",
+   "readme": "# Dock with a 4 mm/s terminal speed cap\n\nRequirement: dock the chaser with the target while keeping relative speed at or below 4 mm/s during the final 30% of the trajectory.\n\n- **Docking:** terminal ROE state is `[0, 0, 0, 0, 0, 0]`, corresponding to zero relative position and velocity at the target.\n- **Terminal relative speed:** the RTN relative velocity norm satisfies `||[Rdot, Tdot, Ndot]||\u2082 <= 0.00399 m/s` at every node from `ceil(0.70 * (n_time - 1))` through the terminal node. This convex enforcement includes a 0.01 mm/s margin; validation checks the requested `0.004 m/s` cap with a fixed `0.001 mm/s` tolerance.\n\nThe initial state remains the default `[0, -100, 0, 0, 0, 0]`. The window start, requested cap, enforcement margin, and validation tolerance are parameters in `case_params.json`.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P47",
+   "prompt": "Create a new scenario where the chaser spacecraft passes within 5 m of a point 30 m above the target a quarter of the way through the trajectory, stays at least 10 m out of the orbital plane on either side from 40% to 60% of the way through, and uses no more than 1.5 mm/s of total delta-v during the last quarter before passing by the target",
+   "duration_min": 8.9,
+   "turns": 10,
+   "input_tokens": 1973815,
+   "output_tokens": 15949,
+   "summary": "Created the **create-new** scenario [quarter_waypoint_plane_clearance_late_dv](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P47/OCP Gen Results/rpod-constraint-integration/scenarios/quarter_waypoint_plane_clearance_late_dv/README.md>). I interpreted \u201c30 m above\u201d as **+N**, the orbital normal, and mapped fractional times to the nearest trajectory node. The default initial and pass-by terminal states are unchanged.\n\nThe final run is marked, but **validation failed**. The solver stopped as `stopped_unbounded` after 30 iterations. Checks from the final run:\n\n- **Pass:** quarter waypoint \u2014 1.823 m from the point at step 18; limit 5 m.\n- **Pass:** orbital-plane clearance at nodes \u2014 13.131 m minimum at step 36; limit 10 m.\n- **Fail:** final-quarter total delta-v \u2014 6.569 mm/s from step 56; limit 1.5 mm/s.\n- **Informational, fails between nodes:** plane-clearance function reached 9.633 m at step 36. The trajectory does not maintain the requested clearance along the coast, despite passing at nodes.\n- **Informational, pass between nodes:** scenario-wide keep-out coast check \u2014 \u22120.056.\n- **Pass:** scenario-wide keep-out \u2014 7.191 m minimum; limit 5 m.\n\nThe diagnostic found pairwise conflicts among the three requested constraints, while the waypoint and late-delta-v pair solved when run alone. I did not change the requested thresholds or windows. The diagnostic also reported that all three constraints are active; its results are in `diagnose.json`.\n\nFinal run folder: `scenarios/quarter_waypoint_plane_clearance_late_dv/runs/quarter_waypoint_plane_clearance_late_dv__params-d40d1be9b8/3`. Dashboard: [scenario run dashboard](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P47/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/quarter_waypoint_plane_clearance_late_dv-runs-quarter_waypoint_plan-df94785832/dashboard.html>).",
+   "used_diagnose": true,
+   "scenario": "quarter_waypoint_plane_clearance_late_dv",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "quarter_waypoint_plane_clearance_late_dv__params-d40d1be9b8/3",
+   "readme": "# Quarter waypoint, orbital-plane clearance, and late delta-v cap\n\nRequirement: pass within 5 m of the point 30 m along +N from the target at 25% of the trajectory; remain at least 10 m on either side of the orbital plane from 40% through 60%; and spend at most 1.5 mm/s total delta-v during the final quarter, ending in a pass-by.\n\nThe API defines +N as the orbital normal, so \u201cabove\u201d is interpreted as +N. The default initial and terminal ROE states remain the skill defaults: `[0, -100, 0, 0, 0, 0]` and `[0, 100, 0, 0, 0, 0]`.\n\n## Constraints\n\n- **Quarter waypoint (convex):** at the node nearest 25% of the horizon, `||r_RTN - [0, 0, 30]||\u2082 <= 5 m`.\n- **Orbital-plane clearance (non-convex):** at every node from 40% through 60%, `|N| >= 10 m`. Either side of the plane is allowed. To account for the soft non-convex enforcement, the SCP constraint uses a 10.1 m margin; validation checks the requested 10 m threshold with a 1 mm tolerance.\n- **Last-quarter total delta-v (convex):** for action nodes from 75% of the horizon through the last action node, `sum_k ||a_k||\u2082 <= 0.0015 m/s` (1.5 mm/s). The terminal state remains the default pass-by.\n\nFractional windows map to the nearest node using `round(fraction * (n_time - 1))`; both ends of the plane window are inclusive. The final-quarter burn sum includes the action at its starting node through the final node.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  },
+  {
+   "id": "P50",
+   "prompt": "Create a new scenario where the chaser spacecraft passes the target while keeping its relative speed below 5 mm/s during the middle third of the trajectory, using no more than 1.5 mm/s of total delta-v during the first half, and without firing its thrusters during the last quarter",
+   "duration_min": 4.1,
+   "turns": 6,
+   "input_tokens": 440470,
+   "output_tokens": 9471,
+   "summary": "Created the new scenario at [passby-slow-mid-coast-late](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P50/OCP Gen Results/rpod-constraint-integration/scenarios/passby-slow-mid-coast-late/README.md>). It specifies a middle-third crossing from at least 1 m behind to at least 1 m ahead, relative speed capped at 5 mm/s, first-half total delta-v capped at 1.5 mm/s, and zero thrust in the last quarter. I kept the default initial and pass-by final ROE states. The 1 m crossing standoff is an assumption to make \u201cpasses the target\u201d measurable; the runtime\u2019s default 5 m keep-out still applies.\n\nThe final marked run is [run 4](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P50/OCP Gen Results/rpod-constraint-integration/scenarios/passby-slow-mid-coast-late/runs/passby-slow-mid-coast-late__params-45ace09c37/4/report.json>). **Solve status: `unbounded`; validation: FAIL.** No validation checks were returned because the solver produced no trajectory, so there are no per-constraint pass results. The dashboard is [here](<~/rpod-wt/si-gpt-6-luna-full_skill-v4_full_memory-20261118-s0-2-batch-P50/OCP Gen Results/rpod-constraint-integration/dashboards/scenarios/passby-slow-mid-coast-late-runs-passby-slow-mid-coast-late__params-41100cf85c/dashboard.html>).\n\nI ran the prescribed diagnosis once. Its variant checks reported a formatting error in the crossing validator; I fixed that and reran the final scenario, but it remained unbounded. The diagnosed result therefore does not establish which constraint causes the solver failure.",
+   "used_diagnose": true,
+   "scenario": "passby-slow-mid-coast-late",
+   "n_runs": 0,
+   "run_history": [],
+   "final_run": "passby-slow-mid-coast-late__params-45ace09c37/4",
+   "readme": "# Slow mid-trajectory pass-by\n\nRequirement: cross from behind to ahead of the target during the middle third, with relative speed below 5 mm/s, first-half total delta-v at most 1.5 mm/s, and no thrust in the last quarter.\n\n- At every middle-third node, RTN relative speed `||[Rdot,Tdot,Ndot]||\u2082 \u2264 0.005 m/s`.\n- At the middle-third boundaries, along-track position `T(start) \u2264 -1 m` and `T(end) \u2265 +1 m`.\n- First-half total impulse `\u03a3 ||a[k]||\u2082 \u2264 0.0015 m/s`.\n- Last-quarter actions `a[k] = 0`.\n\nThe initial ROE remains `[0,-100,0,0,0,0]`; the pass-by terminal ROE is `[0,100,0,0,0,0]`. Thresholds and windows are parameterized in `case_params.json`. The runtime's default keep-out radius is 5 m until 80% of the trajectory; the along-track crossing must retain radial/normal separation as needed.\n",
+   "outside_changes": [
+    "?? .matplotlib/fontlist-v390.json"
+   ]
+  }
+ ]
+}

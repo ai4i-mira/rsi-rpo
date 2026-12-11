@@ -1,0 +1,12 @@
+[
+  {
+    "op": "ADD",
+    "mechanism": "A constraint coupling burns at different nodes (minimum gap between burns) was encoded as a per-row non-convex function, which cannot act across rows, and the validator defined 'burn' with a self-chosen magnitude threshold, so small residual burns inside the cool-down went uncounted and the check passed while the real spacing was violated",
+    "rule": "For a minimum time between burns (cool-down, spacing), do not write a per-row non-convex penalty: a row only sees its own node, so it cannot couple two burns. Use an exact convex sufficient schedule instead: choose a set of allowed firing nodes at least the cool-down apart (spacing k nodes with k*dt >= cool-down, offset chosen once and stated) and force a[t] == 0 at every other node, e.g. `self.a[t] == 0` on the excluded indices. State this choice in the summary. In the validator, count any node with ||a|| above the solver noise floor (about 1e-7 m/s, not a larger value picked to make the check pass) as a burn, compare gaps against the cool-down using the node times, and report the smallest gap. Applies to any 'no two burns within X', 'time between burns' or 'cool-down' request."
+  },
+  {
+    "op": "ADD",
+    "mechanism": "A convex region constraint (approach cone) is enforced and checked only at nodes, but the chaser coasts between nodes, so the arc into and through the window leaves the region while every node check passes; the agent treated between-node excursions as ignorable",
+    "rule": "When a region constraint is meant to hold continuously over a window ('inside the cone for the final approach', 'until contact'), node enforcement is not enough, because coasts between nodes can exit the region. (1) Start the convex constraint one node before the window opens, so the coast into the window begins inside the region. (2) In the validator, add a counted check on the coast samples (`ctx.coast_pos`, samples 50*k..50*(k+1) belong to the coast from node k to k+1) over the window's coasts, with a tolerance chosen up front, using the same metric as the node check. (3) If the coast check fails, report it as a failure with the measured excess instead of calling the between-node value informational. Applies to cones, corridors and keep-ins tied to a time or range window."
+  }
+]

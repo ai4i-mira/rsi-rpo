@@ -1,0 +1,61 @@
+{
+ "arm": "claude-haiku-5-5-full_skill-train_split_v1_no_gate_memory-s0",
+ "step": 7,
+ "ref": "5752e2ba691a8223f4cb151940ce536ad64bc1ab",
+ "config": {
+  "model": "claude-haiku-5-5",
+  "k": 1,
+  "probe_failing": 8,
+  "probe_passing": 8,
+  "sample_passing": 3,
+  "concurrency": "20",
+  "seed": 0
+ },
+ "improver_model": "claude-sonnet-5-5",
+ "batch_prompts": [
+  "G19",
+  "G05",
+  "P03",
+  "P18",
+  "C04",
+  "P13",
+  "C14",
+  "G13",
+  "C18",
+  "G41",
+  "G35",
+  "C19",
+  "G02",
+  "G11",
+  "C08",
+  "P37",
+  "G21",
+  "G38",
+  "G43",
+  "G24"
+ ],
+ "failed": [
+  "C19",
+  "G05"
+ ],
+ "probe": [],
+ "previous": {},
+ "edits": [
+  {
+   "edit": {
+    "op": "MODIFY",
+    "target": "r5",
+    "mechanism": "The fixed window for a range-gated convex shape is placed from the unconstrained reference, but the constrained solve closes in earlier and enters the gate before the window start; the agent treats further window moves as a forbidden sweep and stops with the gate unenforced at the early nodes.",
+    "rule": "When a requirement applies a convex shape (a cone about an axis, a half-space, a ball, a slab on an offset) only 'inside X m' / 'within X m' of the target, do not write it as one non-convex row `min(X - range, cone)` or behind a trigger callable on range: the kink and the moving gate make the solve stall (max_iter / unbounded). Instead: (1) get a reference trajectory from a solve without the gated constraint; (2) find the first node k where range <= X, and start the window a node or two earlier; (3) impose the convex form (e.g. `cp.norm(lateral) <= tan(alpha) * axial`, or `cp.abs(offset) <= limit`) on the fixed window `time_window_idx` from the start to the end, with the same window in the validator. The validator must still judge the true gate (every node with range <= X) and also check that the first gated node is >= the window start. Enforcing the shape shortens the approach, so the constrained chaser usually enters the gate EARLIER than the reference did. Therefore, after the constrained run, read its first gated node k2; if k2 < start (or any gated node violates the shape), set the start to a few nodes before k2 (no later than k2 - 2) and re-run, repeating until the first gated node is inside the window. This fixed-point update of the window start is the method itself, not a parameter sweep, and does not count toward the two fix rounds of the stop-and-report step; when unsure, start well before the reference gate (e.g. a third of the way earlier) rather than just before it. Do not widen the shape to every node, since that is stricter than the request. State the final window and how it was found in the summary."
+   },
+   "rejected": [],
+   "commit": "452f71fa6603bfe19acc1503587750a680c0d772"
+  }
+ ],
+ "no_gate": true,
+ "gate": null,
+ "winner": "cand-1",
+ "branch_now": "452f71fa6603bfe19acc1503587750a680c0d772",
+ "skill_chars": 13102,
+ "learned_rules": 5
+}
